@@ -8,7 +8,7 @@ import org.springframework.validation.annotation.Validated;
 public class GeminiProperties {
 
     private String apiKey = "";
-    private String model = "gemini-3.5-flash";
+    private String model = "gemini-3.5-flash-lite";
     private int rateLimitPorMinuto = 20;
 
     public String getApiKey() {

@@ -25,12 +25,12 @@ ADMIN_EMAIL=paulo@personal.local
 ADMIN_PASSWORD=troque-esta-senha
 API_URL=http://localhost:8080
 GEMINI_API_KEY=
-GEMINI_MODEL=gemini-3.5-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
 `JWT_SEGREDO` precisa ter pelo menos 32 caracteres. `ADMIN_EMAIL` e `ADMIN_PASSWORD` criam a conta do Paulo na primeira subida. Se o e-mail já existir, a senha não é trocada.
 
-`GEMINI_API_KEY` ativa o assistente de IA no painel admin (cadastro de alunos e sugestão de fichas). Crie a chave gratuita em [Google AI Studio](https://aistudio.google.com/apikey). Sem essa variável, o chat responde que o assistente está indisponível. `GEMINI_MODEL` pode ficar em `gemini-3.5-flash` (tier gratuito).
+`GEMINI_API_KEY` ativa o assistente de IA no painel admin (cadastro de alunos e sugestão de fichas). Crie a chave gratuita em [Google AI Studio](https://aistudio.google.com/apikey). Sem essa variável, o chat responde que o assistente está indisponível. `GEMINI_MODEL` pode ficar em `gemini-3.5-flash-lite` (tier gratuito).
 
 No PowerShell, na raiz do projeto:
 

@@ -6,6 +6,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 import tools.jackson.databind.JsonNode;
@@ -13,6 +14,7 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
+import java.time.Duration;
 import java.util.Base64;
 import java.util.List;
 
@@ -21,6 +23,7 @@ public class GeminiClient {
 
     private static final Logger logger = LoggerFactory.getLogger(GeminiClient.class);
     private static final String BASE = "https://generativelanguage.googleapis.com/v1beta/models/";
+    private static final String MODELO_RESERVA = "gemini-3.1-flash-lite";
 
     private final GeminiProperties propriedades;
     private final JsonMapper jsonMapper;
@@ -29,7 +32,10 @@ public class GeminiClient {
     public GeminiClient(GeminiProperties propriedades, JsonMapper jsonMapper) {
         this.propriedades = propriedades;
         this.jsonMapper = jsonMapper;
-        this.restClient = RestClient.builder().build();
+        SimpleClientHttpRequestFactory fabrica = new SimpleClientHttpRequestFactory();
+        fabrica.setConnectTimeout(Duration.ofSeconds(10));
+        fabrica.setReadTimeout(Duration.ofSeconds(25));
+        this.restClient = RestClient.builder().requestFactory(fabrica).build();
     }
 
     public String gerar(String systemPrompt, List<Conteudo> historico) {
@@ -88,26 +94,19 @@ public class GeminiClient {
     }
 
     private String chamar(ObjectNode corpo) {
-        String url = BASE + propriedades.getModel() + ":generateContent?key=" + propriedades.getApiKey();
+        String modelo = propriedades.getModel();
         try {
-            return restClient.post()
-                    .uri(url)
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .body(corpo)
-                    .retrieve()
-                    .body(String.class);
+            return postar(modelo, corpo);
         } catch (RestClientResponseException ex) {
-            logger.warn("Gemini respondeu {} — {}", ex.getStatusCode().value(), ex.getResponseBodyAsString());
-            if (ex.getStatusCode().value() == 429) {
-                throw new RegraNegocioException(
-                        HttpStatus.TOO_MANY_REQUESTS,
-                        "O limite gratuito do Gemini foi atingido. Tente de novo em instantes."
-                );
+            if (podeUsarReserva(ex, modelo)) {
+                logger.warn("Modelo {} indisponível ({}). Tentando {}.", modelo, ex.getStatusCode().value(), MODELO_RESERVA);
+                try {
+                    return postar(MODELO_RESERVA, corpo);
+                } catch (RestClientResponseException reserva) {
+                    throw falhaGemini(reserva);
+                }
             }
-            throw new RegraNegocioException(
-                    HttpStatus.BAD_GATEWAY,
-                    "Não foi possível falar com o assistente agora. Tente de novo."
-            );
+            throw falhaGemini(ex);
         } catch (RegraNegocioException ex) {
             throw ex;
         } catch (Exception ex) {
@@ -117,6 +116,35 @@ public class GeminiClient {
                     "Não foi possível falar com o assistente agora. Tente de novo."
             );
         }
+    }
+
+    private String postar(String modelo, ObjectNode corpo) {
+        String url = BASE + modelo + ":generateContent?key=" + propriedades.getApiKey();
+        return restClient.post()
+                .uri(url)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(corpo)
+                .retrieve()
+                .body(String.class);
+    }
+
+    private boolean podeUsarReserva(RestClientResponseException ex, String modelo) {
+        int status = ex.getStatusCode().value();
+        return (status == 404 || status == 503) && modelo != null && !modelo.equals(MODELO_RESERVA);
+    }
+
+    private RegraNegocioException falhaGemini(RestClientResponseException ex) {
+        logger.warn("Gemini respondeu {} — {}", ex.getStatusCode().value(), ex.getResponseBodyAsString());
+        if (ex.getStatusCode().value() == 429) {
+            return new RegraNegocioException(
+                    HttpStatus.TOO_MANY_REQUESTS,
+                    "O limite gratuito do Gemini foi atingido. Tente de novo em instantes."
+            );
+        }
+        return new RegraNegocioException(
+                HttpStatus.BAD_GATEWAY,
+                "Não foi possível falar com o assistente agora. Tente de novo."
+        );
     }
 
     private String extrairTexto(String respostaBruta) {
