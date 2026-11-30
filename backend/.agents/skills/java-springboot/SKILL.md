@@ -11,7 +11,17 @@ Your goal is to help me write high-quality Spring Boot applications by following
 
 - **Build Tool:** Use Maven (`pom.xml`) or Gradle (`build.gradle`) for dependency management.
 - **Starters:** Use Spring Boot starters (e.g., `spring-boot-starter-web`, `spring-boot-starter-data-jpa`) to simplify dependency management.
-- **Package Structure:** Organize code by feature/domain (e.g., `com.example.app.order`, `com.example.app.user`) rather than by layer (e.g., `com.example.app.controller`, `com.example.app.service`).
+- **Package Structure:** Organize code by technical layer under `com.pauloroberto.personal`, not by feature:
+  - `controller` — REST controllers
+  - `service` — business rules
+  - `repository` — Spring Data repositories
+  - `model` — JPA entities and domain enums
+  - `dto` — request and response types
+  - `config` — security, properties, and startup components
+  - `exception` — error handler and business exceptions
+  - `util` — small shared helpers
+  - `client` — external API clients such as Gemini
+  Do not recreate feature packages such as `auth`, `ficha`, or `comum`.
 
 ## Dependency Injection & Components
 
