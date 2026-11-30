@@ -3,6 +3,7 @@
 import { AssistenteAdmin } from "@/components/assistente-admin";
 import { CampoSenha } from "@/components/campo-senha";
 import { EditorFicha } from "@/components/editor-ficha";
+import { ImportarRegistros } from "@/components/importar-registros";
 import { ListaFichas } from "@/components/lista-fichas";
 import { RotuloCampo } from "@/components/rotulo-campo";
 import { ApiError, api } from "@/lib/api";
@@ -59,6 +60,7 @@ export function ListaAlunos() {
   const [salvando, setSalvando] = useState(false);
   const [formulario, setFormulario] = useState(alunoVazio);
   const [alternandoId, setAlternandoId] = useState<number | null>(null);
+  const [versao, setVersao] = useState(0);
 
   useEffect(() => {
     const controle = setTimeout(() => {
@@ -68,7 +70,7 @@ export function ListaAlunos() {
         .catch((falha) => setErro(falha instanceof ApiError ? falha.message : "Não foi possível listar os alunos."));
     }, 250);
     return () => clearTimeout(controle);
-  }, [busca, ordem]);
+  }, [busca, ordem, versao]);
 
   async function alternarAtivo(aluno: Aluno) {
     const proximo = !aluno.ativo;
@@ -182,6 +184,9 @@ export function ListaAlunos() {
         <button type="button" className={botaoAcao} onClick={() => setCadastrando((aberto) => !aberto)}>
           {cadastrando ? "Fechar" : "Novo aluno"}
         </button>
+      </div>
+      <div className="mt-6">
+        <ImportarRegistros aoConcluir={() => setVersao((valor) => valor + 1)} />
       </div>
       <AssistenteAdmin onAplicarAluno={aplicarRascunhoAluno} />
       {cadastrando && (
@@ -730,6 +735,8 @@ export function AlunoAdmin({ id }: { id: string }) {
         </div>
         {erro && <p className="text-sm text-acao sm:col-span-2">{erro}</p>}
       </form>
+
+      <ImportarRegistros alunoId={aluno.id} aoConcluir={() => void carregar()} />
 
       <ListaFichas
         fichas={fichas}

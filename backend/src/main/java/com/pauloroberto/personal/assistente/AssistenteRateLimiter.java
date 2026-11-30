@@ -21,6 +21,10 @@ public class AssistenteRateLimiter {
     }
 
     public void verificar(Long usuarioId) {
+        verificar(usuarioId, "Muitas mensagens em pouco tempo. Aguarde um minuto e tente de novo.");
+    }
+
+    public void verificar(Long usuarioId, String mensagem) {
         int limite = Math.max(1, propriedades.getRateLimitPorMinuto());
         Instant agora = Instant.now();
         Instant janela = agora.minusSeconds(60);
@@ -30,10 +34,7 @@ public class AssistenteRateLimiter {
                 fila.removeFirst();
             }
             if (fila.size() >= limite) {
-                throw new RegraNegocioException(
-                        HttpStatus.TOO_MANY_REQUESTS,
-                        "Muitas mensagens em pouco tempo. Aguarde um minuto e tente de novo."
-                );
+                throw new RegraNegocioException(HttpStatus.TOO_MANY_REQUESTS, mensagem);
             }
             fila.addLast(agora);
         }

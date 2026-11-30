@@ -29,7 +29,7 @@ public class TratadorDeErros {
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<ErroResponse> arquivoGrande(MaxUploadSizeExceededException ex) {
-        return ResponseEntity.badRequest().body(ErroResponse.de(400, "O áudio pode ter no máximo 2 MB."));
+        return ResponseEntity.badRequest().body(ErroResponse.de(400, "O arquivo pode ter no máximo 10 MB."));
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)

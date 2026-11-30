@@ -1,0 +1,11 @@
+Este arquivo tem somente a ficha e os treinos. Nao ha nome, e-mail nem cadastro de aluno. Usar na ficha do aluno que ja esta aberto.
+titulo_ficha,objetivo_ficha,observacao_ficha,inicio_ficha,treino,observacao_treino,dias,exercicio,series,repeticoes,carga_kg,descanso_segundos,observacao_exercicio
+Adaptacao de ombro,Manter treino sem dor no ombro,Evitar carga acima da linha do ombro e amplitude extrema,2026-12-03,Treino A - Empurrar,Escapulas estaveis,segunda e quinta,Supino com halteres,3,12,12,75,Parar antes do desconforto
+Adaptacao de ombro,Manter treino sem dor no ombro,Evitar carga acima da linha do ombro e amplitude extrema,2026-12-03,Treino A - Empurrar,Escapulas estaveis,segunda e quinta,Desenvolvimento na maquina,3,10,20,75,Nao travar o cotovelo
+Adaptacao de ombro,Manter treino sem dor no ombro,Evitar carga acima da linha do ombro e amplitude extrema,2026-12-03,Treino A - Empurrar,Escapulas estaveis,segunda e quinta,Triceps testa,3,12,10,60,
+Adaptacao de ombro,Manter treino sem dor no ombro,Evitar carga acima da linha do ombro e amplitude extrema,2026-12-03,Treino B - Puxar,Puxar com as escapulas,terca e sexta,Puxada neutra,4,10,32,90,
+Adaptacao de ombro,Manter treino sem dor no ombro,Evitar carga acima da linha do ombro e amplitude extrema,2026-12-03,Treino B - Puxar,Puxar com as escapulas,terca e sexta,Remada unilateral,3,12,14,75,Apoiar a mao livre
+Adaptacao de ombro,Manter treino sem dor no ombro,Evitar carga acima da linha do ombro e amplitude extrema,2026-12-03,Treino B - Puxar,Puxar com as escapulas,terca e sexta,Rosca martelo,3,12,8,60,
+Adaptacao de ombro,Manter treino sem dor no ombro,Evitar carga acima da linha do ombro e amplitude extrema,2026-12-03,Treino C - Pernas e abdomen,Foco nos membros inferiores,quarta,Leg press,4,12,70,90,Pesos alinhados
+Adaptacao de ombro,Manter treino sem dor no ombro,Evitar carga acima da linha do ombro e amplitude extrema,2026-12-03,Treino C - Pernas e abdomen,Foco nos membros inferiores,quarta,Cadeira extensora,3,15,25,60,
+Adaptacao de ombro,Manter treino sem dor no ombro,Evitar carga acima da linha do ombro e amplitude extrema,2026-12-03,Treino C - Pernas e abdomen,Foco nos membros inferiores,quarta,Abdominal na polia,3,15,15,45,
