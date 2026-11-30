@@ -2,7 +2,7 @@ spring:
   application:
     name: personal
   profiles:
-    default: dev
+    default: test
   jpa:
     open-in-view: false
     hibernate:

@@ -59,7 +59,7 @@ export function MeuPerfil() {
           ? "Esta é a única conta de administração do site."
           : desde
             ? `Aluno desde ${desde}.`
-            : "Sua conta de aluno."}
+            : "Conta de aluno."}
       </p>
 
       {!admin && temDadosPendentes(usuario) && (
@@ -98,11 +98,11 @@ export function MeuPerfil() {
         {!admin && (
           <Item
             rotulo="Objetivo"
-            valor={usuario.objetivo || "Ainda não definido com o Paulo"}
+            valor={usuario.objetivo || "Ainda não definido"}
             pendente={!usuario.objetivo}
           />
         )}
-        {!admin && usuario.observacao && <Item rotulo="Observação do Paulo" valor={usuario.observacao} />}
+        {!admin && usuario.observacao && <Item rotulo="Observação" valor={usuario.observacao} />}
         {!admin && <Item rotulo="Ficha ativa" valor={ficha || (semFicha ? "Nenhuma ficha ativa ainda" : "Carregando...")} />}
       </dl>
 

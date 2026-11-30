@@ -7,7 +7,7 @@ export default function Login() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
       <h1 className="text-center font-display text-4xl uppercase tracking-wide">Entrar</h1>
-      <p className="mt-3 text-center text-muted">Alunos entram para ver a ficha. O Paulo entra na área de administração.</p>
+      <p className="mt-3 text-center text-muted">Acesso à ficha de treino. A área de administração usa o mesmo login.</p>
       <FormularioLogin />
     </div>
   );

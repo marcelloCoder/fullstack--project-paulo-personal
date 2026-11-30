@@ -8,37 +8,37 @@ export const perfil = {
     "https://wa.me/5535991805928?text=" +
     encodeURIComponent("Olá, Paulo! Quero saber dos horários disponíveis."),
   resumo:
-    "Treino presencial na academia do condomínio, com uma ficha feita para o seu objetivo e acompanhamento de quem está ali com você.",
+    "Treine com acompanhamento personalizado na academia do seu condomínio! Tenha treinos planejados de acordo com seus objetivos, orientação de perto e acompanhamento contínuo para alcançar resultados reais e evoluir a cada semana.",
   sobre:
-    "Paulo Roberto é personal trainer. O atendimento é nos condomínios Sublime, Origem e Seleto. Depois do cadastro, a ficha de treino fica disponível nesta área do aluno.",
+    "Atendimento nos condomínios Sublime, Origem e Seleto. Treino presencial na academia do prédio, com ficha personalizada e orientação na hora do exercício. Depois do cadastro, a ficha fica disponível na área do aluno.",
   horarios:
-    "Os horários são combinados direto com o Paulo, conforme a disponibilidade da academia do condomínio.",
+    "Horários de segunda a sexta, conforme a disponibilidade da academia do condomínio.",
   condominios: [
     {
       nome: "Condomínio Sublime",
-      texto: "Aulas na academia do prédio, no ritmo de quem mora ali.",
+      texto: "Treino presencial na academia do prédio, no ritmo de quem mora ali.",
     },
     {
       nome: "Condomínio Origem",
-      texto: "Treino acompanhado sem precisar sair do condomínio.",
+      texto: "Acompanhamento completo, sem sair do condomínio.",
     },
     {
       nome: "Condomínio Seleto",
-      texto: "Ficha e orientação para usar a academia do condomínio.",
+      texto: "Ficha personalizada e orientação para aproveitar a academia do condomínio.",
     },
   ],
   passos: [
     {
       titulo: "Cadastre-se",
-      texto: "Crie sua conta com nome, e-mail e uma senha. O acesso é só seu.",
+      texto: "Conta com nome, e-mail e senha. Acesso exclusivo à ficha de treino.",
     },
     {
       titulo: "Receba a ficha",
-      texto: "O Paulo monta os treinos, com séries, repetições, carga e descanso.",
+      texto: "Montagem de treino com séries, repetições, cargas e descanso.",
     },
     {
       titulo: "Abra na academia",
-      texto: "No celular, escolha o treino do dia e siga a ficha na hora do exercício.",
+      texto: "Treino do dia no celular, pronto para seguir na hora do exercício.",
     },
   ],
 };

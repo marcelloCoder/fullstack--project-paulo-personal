@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Atendimento",
-  description: "Atendimento de personal trainer nos condomínios Sublime, Origem e Seleto.",
+  description: "Treino presencial de personal trainer nos condomínios Sublime, Origem e Seleto.",
 };
 
 export default function Atendimento() {

@@ -43,7 +43,7 @@ export function MinhaFicha() {
     return (
       <div className="max-w-xl rounded-2xl border border-linha bg-cartao p-6 shadow-[0_12px_40px_rgba(28,28,28,0.06)]">
         <h1 className="font-display text-3xl uppercase tracking-wide">Minha ficha</h1>
-        <p className="mt-3 leading-7 text-muted">Você ainda não tem uma ficha ativa. Fale com o Paulo.</p>
+        <p className="mt-3 leading-7 text-muted">Ainda não há ficha ativa. O início do treino pode ser combinado pelo WhatsApp.</p>
         <a href={perfil.whatsappLink} className={`${botaoWhatsapp} mt-6`}>
           Chamar no WhatsApp
         </a>

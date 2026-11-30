@@ -2,7 +2,7 @@
 
 Site do personal Paulo Roberto. O visitante conhece o atendimento nos condomínios Sublime, Origem e Seleto. O aluno entra e vê a ficha ativa. O Paulo administra alunos, fichas e treinos.
 
-- Backend: Spring Boot 4.1, Java 21, PostgreSQL
+- Backend: Spring Boot 4.1, Java 21, H2 nos testes e PostgreSQL em dev/prod
 - Frontend: Next.js, TypeScript e Tailwind CSS
 
 ## O que precisa estar instalado
@@ -46,7 +46,9 @@ Troque a senha e o segredo antes de usar isso fora da sua máquina.
 
 ## Subir o banco
 
-Na raiz:
+O perfil padrão da API é `test` e usa um H2 em arquivo (`backend/data/paulo-teste`). Não precisa do Docker para o uso local.
+
+O PostgreSQL fica para os perfis `dev` e `prod`. Na raiz:
 
 ```powershell
 docker compose up -d
@@ -56,14 +58,18 @@ O Postgres do projeto fica na porta **5433** da sua máquina (5432 dentro do con
 
 ## Subir a API
 
-O perfil padrão é `dev`. O cookie de sessão não vai marcado como `Secure`, para funcionar em `http://localhost`.
+O perfil padrão é `test` (H2). O cookie de sessão não vai marcado como `Secure`, para funcionar em `http://localhost`.
 
 ```powershell
 cd backend
 mvn spring-boot:run
 ```
 
-A API fica em `http://localhost:8080`. Em produção, use o perfil `prod` e defina também `FRONTEND_ORIGIN` com o endereço público do site:
+A API fica em `http://localhost:8080`. Para usar o PostgreSQL no ambiente dev, ou em produção:
+
+```powershell
+$env:SPRING_PROFILES_ACTIVE = "dev"
+```
 
 ```powershell
 $env:SPRING_PROFILES_ACTIVE = "prod"
@@ -92,7 +98,7 @@ Abra `http://localhost:3000`. O Next encaminha `/api` para a API, e o navegador 
 
 ## Testes da API
 
-Com o Docker ligado:
+Os testes usam um H2 em memória e não dependem do Docker:
 
 ```powershell
 cd backend

@@ -139,7 +139,7 @@ export function FormularioConfiguracoes() {
       <p className="mt-3 text-muted">
         {admin
           ? "Atualize seus dados. O papel de administrador permanece único neste site."
-          : "Atualize seus dados. A observação do Paulo e a situação da conta continuam com ele."}
+          : "Atualize os dados. Observação e situação da conta são definidas na administração."}
       </p>
 
       <form onSubmit={salvarPerfil} className="mt-8 space-y-4 rounded-md border border-linha bg-cartao p-6">
