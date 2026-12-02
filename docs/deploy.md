@@ -2,7 +2,7 @@
 
 ```
 navegador → Vercel (Next.js, proxy /api) → Render (API Spring, Docker) → Neon (Postgres)
-                                              ↑ ping a cada 10 min: cron-job.org → GET /api/saude
+                                              ↑ ping a cada 10 min: GitHub Actions → GET /api/saude
 ```
 
 O navegador só conversa com o domínio da Vercel: o `next.config.ts` repassa `/api/*` para `API_URL`. Por isso o cookie `sessao` (HttpOnly, SameSite=Lax, Secure) é first-party e o CORS quase não entra em jogo.
@@ -54,9 +54,10 @@ Add New → Project, mesmo repositório:
 
 O rewrite é resolvido no build. Se a URL do Render mudar, faça redeploy na Vercel.
 
-## Keep-alive (cron-job.org)
+## Keep-alive (GitHub Actions)
 
-- Job `GET https://<servico>.onrender.com/api/saude` a cada 10 minutos.
+- O workflow `.github/workflows/keep-alive.yml` faz `GET https://paulo-personal-api.onrender.com/api/saude` a cada 10 minutos. O repositório é público, então os minutos do Actions são gratuitos.
+- O GitHub pode atrasar execuções agendadas e desativa o agendamento após 60 dias sem atividade no repositório; nesse caso, reative em Actions → keep-alive.
 - O endpoint não acessa o banco, então o Neon continua hibernando quando ninguém usa o site.
 - Um serviço sempre acordado consome ~744 das 750 h/mês free do workspace do Render. Não coloque outro Web Service free no mesmo workspace; Static Sites não consomem horas.
 
