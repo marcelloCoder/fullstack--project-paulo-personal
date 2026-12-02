@@ -19,6 +19,7 @@ public record FichaRequest(
         @NotNull(message = "Informe a data de início.")
         LocalDate inicio,
         @NotNull(message = "Informe os treinos.")
+        @Size(min = 1, max = 7, message = "A ficha precisa ter de 1 a 7 treinos.")
         @Valid
         List<TreinoRequest> treinos
 ) {

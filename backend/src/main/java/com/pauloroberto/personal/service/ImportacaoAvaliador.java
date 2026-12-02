@@ -6,10 +6,10 @@ import com.pauloroberto.personal.dto.FichaRequest;
 import com.pauloroberto.personal.dto.ImportacaoItemRequest;
 import com.pauloroberto.personal.dto.ImportacaoItemResponse;
 import com.pauloroberto.personal.dto.TreinoRequest;
-import com.pauloroberto.personal.exception.RecursoNaoEncontradoException;
 import com.pauloroberto.personal.model.Papel;
 import com.pauloroberto.personal.model.Usuario;
 import com.pauloroberto.personal.repository.UsuarioRepository;
+import com.pauloroberto.personal.service.exception.RecursoNaoEncontradoException;
 import com.pauloroberto.personal.util.Medidas;
 import com.pauloroberto.personal.util.Textos;
 
@@ -95,7 +95,7 @@ public class ImportacaoAvaliador {
 
     private Avaliacao avaliarAlunoAberto(List<ImportacaoItemRequest> itens, Long alunoId) {
         Usuario aluno = usuarioRepository.findByIdAndPapel(alunoId, Papel.ALUNO)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Aluno não encontrado."));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Não encontramos este aluno. Ele pode ter sido excluído; atualize a lista."));
         String emailAluno = aluno.getEmail().trim().toLowerCase(Locale.ROOT);
         List<String> citados = itens.stream()
                 .map(ImportacaoItemRequest::email)

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 120" role="img" aria-label="Paulo Roberto Personal Trainer">
+  <rect width="120" height="120" rx="22" fill="#1c1c1c"/>
+  <g fill="none" stroke="#f3f0eb" stroke-width="11">
+    <path d="M27 94V26"/>
+    <path d="M21.5 31.5H44a14 14 0 0 1 0 28H27"/>
+    <path d="M67 94V26"/>
+    <path d="M61.5 31.5H82a14 14 0 0 1 0 28H67"/>
+  </g>
+  <path d="M80 59.5L99 94" fill="none" stroke="#c8102e" stroke-width="11"/>
+  <text x="142" y="66" font-family="Oswald, 'Arial Narrow', sans-serif" font-weight="700" font-size="40" letter-spacing="1" textLength="270" lengthAdjust="spacingAndGlyphs" fill="#1c1c1c">PAULO ROBERTO</text>
+  <rect x="143" y="80" width="28" height="4" fill="#c8102e"/>
+  <text x="180" y="86" font-family="'DM Sans', 'Segoe UI', sans-serif" font-weight="600" font-size="13" letter-spacing="4" fill="#5e5954">PERSONAL TRAINER</text>
+</svg>

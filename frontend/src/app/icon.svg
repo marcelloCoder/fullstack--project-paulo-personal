@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Paulo Roberto Personal">
+  <rect width="120" height="120" rx="22" fill="#1c1c1c"/>
+  <g fill="none" stroke="#f3f0eb" stroke-width="11" stroke-linejoin="miter">
+    <path d="M27 94V26"/>
+    <path d="M21.5 31.5H44a14 14 0 0 1 0 28H27"/>
+    <path d="M67 94V26"/>
+    <path d="M61.5 31.5H82a14 14 0 0 1 0 28H67"/>
+  </g>
+  <path d="M80 59.5L99 94" fill="none" stroke="#c8102e" stroke-width="11"/>
+</svg>

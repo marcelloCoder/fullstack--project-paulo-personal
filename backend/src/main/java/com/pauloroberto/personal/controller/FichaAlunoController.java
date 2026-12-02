@@ -1,9 +1,9 @@
 package com.pauloroberto.personal.controller;
 
 import com.pauloroberto.personal.dto.FichaResponse;
-import com.pauloroberto.personal.exception.CredenciaisInvalidasException;
 import com.pauloroberto.personal.model.Usuario;
 import com.pauloroberto.personal.service.FichaService;
+import com.pauloroberto.personal.service.exception.NaoAutenticadoException;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,6 +25,6 @@ public class FichaAlunoController {
         if (authentication != null && authentication.getPrincipal() instanceof Usuario usuario) {
             return fichaService.buscarAtiva(usuario.getId());
         }
-        throw new CredenciaisInvalidasException("Faça login para continuar.");
+        throw new NaoAutenticadoException();
     }
 }

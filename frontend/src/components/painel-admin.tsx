@@ -10,6 +10,8 @@ import { RotuloCampo } from "@/components/rotulo-campo";
 import { ApiError, api } from "@/lib/api";
 import { temDadosPendentes } from "@/lib/dados-aluno";
 import { botaoAcao, botaoSecundario, campo } from "@/lib/estilos";
+import { exemplos } from "@/lib/exemplos-campos";
+import { mascararTelefone } from "@/lib/telefone";
 import {
   alturaParaTexto,
   idadeParaTexto,
@@ -224,13 +226,23 @@ export function ListaAlunos() {
       </div>
       <AssistenteAdmin onAplicarAluno={aplicarRascunhoAluno} />
       {cadastrando && (
-        <form onSubmit={cadastrar} className="mt-6 grid gap-3 rounded-md border border-linha bg-cartao p-4 sm:grid-cols-2">
+        <form
+          onSubmit={cadastrar}
+          className="mt-6 grid gap-3 rounded-md border border-linha bg-cartao p-4 sm:grid-cols-2"
+        >
           <p className="text-sm text-muted sm:col-span-2">
             O aluno entra com este e-mail e esta senha. A conta criada é sempre de aluno.
           </p>
-          <Campo rotulo="Nome" valor={formulario.nome} aoMudar={(nome) => setFormulario({ ...formulario, nome })} obrigatorio />
+          <Campo
+            rotulo="Nome"
+            exemplo={exemplos.nome}
+            valor={formulario.nome}
+            aoMudar={(nome) => setFormulario({ ...formulario, nome })}
+            obrigatorio
+          />
           <Campo
             rotulo="E-mail"
+            exemplo={exemplos.email}
             tipo="email"
             valor={formulario.email}
             aoMudar={(email) => setFormulario({ ...formulario, email })}
@@ -238,30 +250,40 @@ export function ListaAlunos() {
           />
           <Campo
             rotulo="Telefone"
+            exemplo={exemplos.telefone}
             valor={formulario.telefone}
-            aoMudar={(telefone) => setFormulario({ ...formulario, telefone })}
+            aoMudar={(telefone) =>
+              setFormulario({
+                ...formulario,
+                telefone: mascararTelefone(telefone),
+              })
+            }
             obrigatorio
           />
           <Campo
             rotulo="Idade"
+            exemplo={exemplos.idade}
             valor={formulario.idade}
             aoMudar={(idade) => setFormulario({ ...formulario, idade })}
             obrigatorio
           />
           <Campo
             rotulo="Profissão"
+            exemplo={exemplos.profissao}
             valor={formulario.profissao}
             aoMudar={(profissao) => setFormulario({ ...formulario, profissao })}
             obrigatorio
           />
           <Campo
             rotulo="Altura (m)"
+            exemplo={exemplos.altura}
             valor={formulario.altura}
             aoMudar={(altura) => setFormulario({ ...formulario, altura })}
             obrigatorio
           />
           <Campo
             rotulo="Peso (kg)"
+            exemplo={exemplos.peso}
             valor={formulario.peso}
             aoMudar={(peso) => setFormulario({ ...formulario, peso })}
             obrigatorio
@@ -284,6 +306,7 @@ export function ListaAlunos() {
           />
           <Campo
             rotulo="Objetivo"
+            exemplo={exemplos.objetivo}
             valor={formulario.objetivo}
             aoMudar={(objetivo) => setFormulario({ ...formulario, objetivo })}
             obrigatorio
@@ -297,7 +320,12 @@ export function ListaAlunos() {
             Observação
             <textarea
               value={formulario.observacao}
-              onChange={(evento) => setFormulario({ ...formulario, observacao: evento.target.value })}
+              onChange={(evento) =>
+                setFormulario({
+                  ...formulario,
+                  observacao: evento.target.value,
+                })
+              }
               className={`${campo} mt-1`}
               rows={3}
             />
@@ -357,6 +385,13 @@ export function ListaAlunos() {
   );
 }
 
+function formatarDataCurta(valor: string) {
+  return new Intl.DateTimeFormat("pt-BR", {
+    dateStyle: "short",
+    timeZone: "America/Sao_Paulo",
+  }).format(new Date(valor));
+}
+
 function ColunaAlunos({
   titulo,
   vazio,
@@ -389,6 +424,24 @@ function ColunaAlunos({
                 <p className="font-medium">{aluno.nome}</p>
                 {temDadosPendentes(aluno) && <p className="text-sm font-medium text-acao">dados pendentes</p>}
                 <p className="text-sm text-muted">{aluno.email}</p>
+                {aluno.criadoEm && (
+                  <p className="mt-1 flex items-center gap-1.5 text-xs text-muted">
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="h-3.5 w-3.5"
+                    >
+                      <rect x="3" y="4" width="18" height="18" rx="2" />
+                      <path d="M16 2v4M8 2v4M3 10h18" />
+                    </svg>
+                    Membro desde {formatarDataCurta(aluno.criadoEm)}
+                  </p>
+                )}
               </div>
               <div className="flex items-center gap-3">
                 <StatusAluno
@@ -408,15 +461,7 @@ function ColunaAlunos({
   );
 }
 
-function StatusAluno({
-  ativo,
-  salvando,
-  aoAlternar,
-}: {
-  ativo: boolean;
-  salvando: boolean;
-  aoAlternar: () => void;
-}) {
+function StatusAluno({ ativo, salvando, aoAlternar }: { ativo: boolean; salvando: boolean; aoAlternar: () => void }) {
   return (
     <button
       type="button"
@@ -439,7 +484,9 @@ function Campo({
   tipo = "text",
   obrigatorio = false,
   minimo,
+  exemplo,
 }: {
+  exemplo?: string;
   rotulo: string;
   valor: string;
   aoMudar: (valor: string) => void;
@@ -454,6 +501,7 @@ function Campo({
         type={tipo}
         required={obrigatorio}
         minLength={minimo}
+        placeholder={exemplo}
         value={valor}
         onChange={(evento) => aoMudar(evento.target.value)}
         className={`${campo} mt-1`}
@@ -519,10 +567,7 @@ export function AlunoAdmin({ id }: { id: string }) {
 
   useEffect(() => {
     let cancelado = false;
-    Promise.all([
-      api<Aluno>(`/api/admin/alunos/${id}`),
-      api<Ficha[]>(`/api/admin/alunos/${id}/fichas`),
-    ])
+    Promise.all([api<Aluno>(`/api/admin/alunos/${id}`), api<Ficha[]>(`/api/admin/alunos/${id}/fichas`)])
       .then(([dadosAluno, dadosFichas]) => {
         if (cancelado) return;
         setAluno(dadosAluno);
@@ -701,6 +746,7 @@ export function AlunoAdmin({ id }: { id: string }) {
           <RotuloCampo texto="Nome" pendente={!aluno.nome.trim()} />
           <input
             required
+            placeholder={exemplos.nome}
             value={aluno.nome}
             onChange={(evento) => setAluno({ ...aluno, nome: evento.target.value })}
             className={`${campo} mt-1`}
@@ -711,6 +757,7 @@ export function AlunoAdmin({ id }: { id: string }) {
           <input
             type="email"
             required
+            placeholder={exemplos.email}
             value={aluno.email}
             onChange={(evento) => setAluno({ ...aluno, email: evento.target.value })}
             className={`${campo} mt-1`}
@@ -720,8 +767,14 @@ export function AlunoAdmin({ id }: { id: string }) {
           <RotuloCampo texto="Telefone" pendente={!(aluno.telefone ?? "").trim()} />
           <input
             required
+            placeholder={exemplos.telefone}
             value={aluno.telefone ?? ""}
-            onChange={(evento) => setAluno({ ...aluno, telefone: evento.target.value })}
+            onChange={(evento) =>
+              setAluno({
+                ...aluno,
+                telefone: mascararTelefone(evento.target.value),
+              })
+            }
             className={`${campo} mt-1`}
           />
         </label>
@@ -730,7 +783,7 @@ export function AlunoAdmin({ id }: { id: string }) {
           <input
             required
             inputMode="numeric"
-            placeholder="28"
+            placeholder={exemplos.idade}
             value={idade}
             onChange={(evento) => setIdade(evento.target.value)}
             className={`${campo} mt-1`}
@@ -740,6 +793,7 @@ export function AlunoAdmin({ id }: { id: string }) {
           <RotuloCampo texto="Profissão" pendente={!profissao.trim()} />
           <input
             required
+            placeholder={exemplos.profissao}
             value={profissao}
             onChange={(evento) => setProfissao(evento.target.value)}
             className={`${campo} mt-1`}
@@ -750,7 +804,7 @@ export function AlunoAdmin({ id }: { id: string }) {
           <input
             required
             inputMode="decimal"
-            placeholder="1,70"
+            placeholder={exemplos.altura}
             value={altura}
             onChange={(evento) => setAltura(evento.target.value)}
             className={`${campo} mt-1`}
@@ -761,7 +815,7 @@ export function AlunoAdmin({ id }: { id: string }) {
           <input
             required
             inputMode="decimal"
-            placeholder="72,5"
+            placeholder={exemplos.peso}
             value={peso}
             onChange={(evento) => setPeso(evento.target.value)}
             className={`${campo} mt-1`}
@@ -771,6 +825,7 @@ export function AlunoAdmin({ id }: { id: string }) {
           <RotuloCampo texto="Objetivo" pendente={!(aluno.objetivo ?? "").trim()} />
           <input
             required
+            placeholder={exemplos.objetivo}
             value={aluno.objetivo ?? ""}
             onChange={(evento) => setAluno({ ...aluno, objetivo: evento.target.value })}
             className={`${campo} mt-1`}

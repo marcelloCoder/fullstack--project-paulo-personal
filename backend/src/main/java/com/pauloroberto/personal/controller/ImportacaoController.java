@@ -3,13 +3,13 @@ package com.pauloroberto.personal.controller;
 import com.pauloroberto.personal.dto.ImportacaoConfirmacaoRequest;
 import com.pauloroberto.personal.dto.ImportacaoPreviaResponse;
 import com.pauloroberto.personal.dto.ImportacaoResultadoResponse;
-import com.pauloroberto.personal.exception.RegraNegocioException;
 import com.pauloroberto.personal.model.Usuario;
 import com.pauloroberto.personal.service.ImportacaoService;
+import com.pauloroberto.personal.service.exception.ArquivoInvalidoException;
+import com.pauloroberto.personal.service.exception.NaoAutenticadoException;
 
 import jakarta.validation.Valid;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -41,7 +41,7 @@ public class ImportacaoController {
             @RequestParam(value = "alunoId", required = false) Long alunoId
     ) {
         if (arquivo == null || arquivo.isEmpty()) {
-            throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "Envie um arquivo para importar.");
+            throw new ArquivoInvalidoException("Envie um arquivo para importar.");
         }
         try {
             return importacaoService.previa(
@@ -51,7 +51,7 @@ public class ImportacaoController {
                     alunoId
             );
         } catch (IOException ex) {
-            throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "Não foi possível ler o arquivo.");
+            throw new ArquivoInvalidoException("Não foi possível ler o arquivo.");
         }
     }
 
@@ -64,6 +64,6 @@ public class ImportacaoController {
         if (authentication != null && authentication.getPrincipal() instanceof Usuario usuario) {
             return usuario;
         }
-        throw new RegraNegocioException(HttpStatus.UNAUTHORIZED, "Faça login para continuar.");
+        throw new NaoAutenticadoException();
     }
 }

@@ -14,7 +14,7 @@ public class SegurancaProperties {
     @NotBlank
     private String jwtSegredo;
 
-    private Duration jwtExpiracao = Duration.ofHours(12);
+    private Duration jwtExpiracao = Duration.ofDays(7);
 
     @NotBlank
     private String cookieNome;

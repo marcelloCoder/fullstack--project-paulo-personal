@@ -3,9 +3,9 @@ package com.pauloroberto.personal.service;
 import com.pauloroberto.personal.dto.AgendaAtualizacaoRequest;
 import com.pauloroberto.personal.dto.HorarioAgendaAtualizacaoRequest;
 import com.pauloroberto.personal.dto.HorarioAgendaResponse;
-import com.pauloroberto.personal.exception.RegraNegocioException;
 import com.pauloroberto.personal.model.HorarioAgenda;
 import com.pauloroberto.personal.repository.HorarioAgendaRepository;
+import com.pauloroberto.personal.service.exception.RegraNegocioException;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

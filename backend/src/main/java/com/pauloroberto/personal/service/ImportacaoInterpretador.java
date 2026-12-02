@@ -4,11 +4,10 @@ import com.pauloroberto.personal.dto.ExercicioRequest;
 import com.pauloroberto.personal.dto.FichaRequest;
 import com.pauloroberto.personal.dto.ImportacaoItemRequest;
 import com.pauloroberto.personal.dto.TreinoRequest;
-import com.pauloroberto.personal.exception.RegraNegocioException;
+import com.pauloroberto.personal.service.exception.ArquivoInvalidoException;
 import com.pauloroberto.personal.util.Medidas;
 import com.pauloroberto.personal.util.Textos;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
@@ -56,16 +55,10 @@ public class ImportacaoInterpretador {
             }
         }
         if (itens.isEmpty()) {
-            throw new RegraNegocioException(
-                    HttpStatus.BAD_REQUEST,
-                    "Não encontrei alunos, fichas ou treinos neste arquivo."
-            );
+            throw new ArquivoInvalidoException("Não encontrei alunos, fichas ou treinos neste arquivo.");
         }
         if (itens.size() > LIMITE_ALUNOS) {
-            throw new RegraNegocioException(
-                    HttpStatus.BAD_REQUEST,
-                    "O arquivo tem alunos demais. Divida em arquivos menores."
-            );
+            throw new ArquivoInvalidoException("O arquivo tem alunos demais. Divida em arquivos menores.");
         }
         return List.copyOf(itens);
     }
@@ -373,10 +366,7 @@ public class ImportacaoInterpretador {
         return limpo;
     }
 
-    private RegraNegocioException naoConseguiu() {
-        return new RegraNegocioException(
-                HttpStatus.BAD_REQUEST,
-                "Não consegui ler os dados deste arquivo. Tente outro arquivo ou um texto mais claro."
-        );
+    private ArquivoInvalidoException naoConseguiu() {
+        return new ArquivoInvalidoException("Não consegui ler os dados deste arquivo. Tente outro arquivo ou um texto mais claro.");
     }
 }

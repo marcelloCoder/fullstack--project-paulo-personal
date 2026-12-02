@@ -11,7 +11,7 @@ spring:
 app:
   seguranca:
     jwt-segredo: ${JWT_SEGREDO}
-    jwt-expiracao: 12h
+    jwt-expiracao: 7d
     cookie-nome: sessao
     cookie-secure: true
   admin:

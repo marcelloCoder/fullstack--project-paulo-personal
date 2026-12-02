@@ -23,8 +23,8 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
             where u.papel = :papel
               and (
                 :busca = ''
-                or lower(u.nome) like lower(concat('%', :busca, '%'))
-                or lower(u.email) like lower(concat('%', :busca, '%'))
+                or lower(u.nome) like lower(concat('%', :busca, '%')) escape '!'
+                or lower(u.email) like lower(concat('%', :busca, '%')) escape '!'
               )
             order by u.ativo desc, u.nome asc
             """)

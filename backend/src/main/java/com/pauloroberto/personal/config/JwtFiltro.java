@@ -14,7 +14,6 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -54,9 +53,9 @@ public class JwtFiltro extends OncePerRequestFilter {
 
     private void autenticar(String token) {
         try {
-            Long usuarioId = jwtService.lerUsuarioId(token);
-            Usuario usuario = usuarioRepository.findById(usuarioId).orElse(null);
-            if (usuario == null) {
+            JwtService.Sessao sessao = jwtService.lerSessao(token);
+            Usuario usuario = usuarioRepository.findById(sessao.usuarioId()).orElse(null);
+            if (usuario == null || usuario.getSessaoVersao() != sessao.versao()) {
                 return;
             }
             var autenticacao = new UsernamePasswordAuthenticationToken(
@@ -83,10 +82,4 @@ public class JwtFiltro extends OncePerRequestFilter {
         return null;
     }
 
-    static void escreverJson(HttpServletResponse response, int status, String mensagem) throws IOException {
-        response.setStatus(status);
-        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-        response.setHeader(HttpHeaders.CONTENT_TYPE, "application/json");
-        response.getWriter().write("{\"status\":" + status + ",\"mensagem\":\"" + mensagem + "\",\"erros\":[]}");
-    }
 }

@@ -76,6 +76,10 @@ public class Usuario {
     @Column(length = 2000)
     private String observacao;
 
+    /** Sobe a cada logout ou troca de senha; tokens com versão menor deixam de valer. */
+    @Column(name = "sessao_versao", nullable = false, columnDefinition = "integer default 0 not null")
+    private int sessaoVersao;
+
     @Column(name = "criado_em", nullable = false)
     private Instant criadoEm;
 

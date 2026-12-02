@@ -1,6 +1,6 @@
 package com.pauloroberto.personal.service;
 
-import com.pauloroberto.personal.exception.RegraNegocioException;
+import com.pauloroberto.personal.service.exception.ArquivoInvalidoException;
 
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.DataFormatter;
@@ -9,7 +9,6 @@ import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.apache.poi.xwpf.extractor.XWPFWordExtractor;
 import org.apache.poi.xwpf.usermodel.XWPFDocument;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
 import java.io.ByteArrayInputStream;
@@ -31,10 +30,10 @@ public class LeitorDocumento {
 
     public Conteudo ler(String nomeArquivo, byte[] bytes) {
         if (bytes == null || bytes.length == 0) {
-            throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "Envie um arquivo para importar.");
+            throw new ArquivoInvalidoException("Envie um arquivo para importar.");
         }
         if (bytes.length > LIMITE_BYTES) {
-            throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "O arquivo pode ter no máximo 10 MB.");
+            throw new ArquivoInvalidoException("O arquivo pode ter no máximo 10 MB.");
         }
         String extensao = extensao(nomeArquivo);
         return switch (extensao) {
@@ -50,13 +49,13 @@ public class LeitorDocumento {
             case "docx" -> new Conteudo(exigirTexto(extrairDocx(bytes)), null, null);
             case "xlsx" -> new Conteudo(exigirTexto(extrairXlsx(bytes)), null, null);
             case "csv" -> new Conteudo(exigirTexto(extrairCsv(bytes)), null, null);
-            default -> throw new RegraNegocioException(HttpStatus.BAD_REQUEST, FORMATO);
+            default -> throw new ArquivoInvalidoException(FORMATO);
         };
     }
 
     private Conteudo binario(byte[] bytes, byte[] assinatura, String mime, String erro) {
         if (!comecaCom(bytes, assinatura)) {
-            throw new RegraNegocioException(HttpStatus.BAD_REQUEST, erro);
+            throw new ArquivoInvalidoException(erro);
         }
         return new Conteudo(null, bytes, mime);
     }
@@ -65,7 +64,7 @@ public class LeitorDocumento {
         if (bytes.length < 12
                 || !comecaCom(bytes, new byte[]{'R', 'I', 'F', 'F'})
                 || bytes[8] != 'W' || bytes[9] != 'E' || bytes[10] != 'B' || bytes[11] != 'P') {
-            throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "O arquivo não é uma imagem WEBP válida.");
+            throw new ArquivoInvalidoException("O arquivo não é uma imagem WEBP válida.");
         }
         return new Conteudo(null, bytes, "image/webp");
     }
@@ -75,7 +74,7 @@ public class LeitorDocumento {
         try (XWPFDocument documento = new XWPFDocument(new ByteArrayInputStream(bytes))) {
             return new XWPFWordExtractor(documento).getText();
         } catch (IOException ex) {
-            throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "Não foi possível ler o arquivo.");
+            throw new ArquivoInvalidoException("Não foi possível ler o arquivo.");
         }
     }
 
@@ -101,7 +100,7 @@ public class LeitorDocumento {
             }
             return texto.toString();
         } catch (IOException ex) {
-            throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "Não foi possível ler o arquivo.");
+            throw new ArquivoInvalidoException("Não foi possível ler o arquivo.");
         }
     }
 
@@ -109,7 +108,7 @@ public class LeitorDocumento {
         int limite = Math.min(bytes.length, 8000);
         for (int i = 0; i < limite; i++) {
             if (bytes[i] == 0) {
-                throw new RegraNegocioException(HttpStatus.BAD_REQUEST, FORMATO);
+                throw new ArquivoInvalidoException(FORMATO);
             }
         }
         byte[] semBom = bytes;
@@ -129,7 +128,7 @@ public class LeitorDocumento {
 
     private void exigirZip(byte[] bytes, String entradaObrigatoria, String erro) {
         if (!comecaCom(bytes, new byte[]{'P', 'K', 0x03, 0x04})) {
-            throw new RegraNegocioException(HttpStatus.BAD_REQUEST, erro);
+            throw new ArquivoInvalidoException(erro);
         }
         try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(bytes))) {
             int lidas = 0;
@@ -141,21 +140,18 @@ public class LeitorDocumento {
                 }
             }
         } catch (IOException ex) {
-            throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "Não foi possível ler o arquivo.");
+            throw new ArquivoInvalidoException("Não foi possível ler o arquivo.");
         }
-        throw new RegraNegocioException(HttpStatus.BAD_REQUEST, erro);
+        throw new ArquivoInvalidoException(erro);
     }
 
     private String exigirTexto(String texto) {
         if (texto == null || texto.isBlank()) {
-            throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "Não encontrei texto neste arquivo.");
+            throw new ArquivoInvalidoException("Não encontrei texto neste arquivo.");
         }
         String limpo = texto.trim();
         if (limpo.length() > LIMITE_TEXTO) {
-            throw new RegraNegocioException(
-                    HttpStatus.BAD_REQUEST,
-                    "O arquivo é grande demais para ler de uma vez. Divida em arquivos menores."
-            );
+            throw new ArquivoInvalidoException("O arquivo é grande demais para ler de uma vez. Divida em arquivos menores.");
         }
         return limpo;
     }

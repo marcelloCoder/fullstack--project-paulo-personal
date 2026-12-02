@@ -1,5 +1,6 @@
 package com.pauloroberto.personal.config;
 
+import com.pauloroberto.personal.controller.handler.RespostaDeErroSeguranca;
 import com.pauloroberto.personal.repository.UsuarioRepository;
 
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
@@ -20,6 +21,8 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import tools.jackson.databind.json.JsonMapper;
+
 import java.util.List;
 
 import static org.springframework.security.core.userdetails.User.withUsername;
@@ -32,8 +35,10 @@ public class SecurityConfig {
     SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             JwtFiltro jwtFiltro,
-            CorsConfigurationSource corsConfigurationSource
+            CorsConfigurationSource corsConfigurationSource,
+            JsonMapper jsonMapper
     ) throws Exception {
+        RespostaDeErroSeguranca respostaDeErro = new RespostaDeErroSeguranca(jsonMapper);
         return http
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(cors -> cors.configurationSource(corsConfigurationSource))
@@ -44,10 +49,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .exceptionHandling(ex -> ex
-                        .authenticationEntryPoint((request, response, authException) ->
-                                JwtFiltro.escreverJson(response, 401, "Faça login para continuar."))
-                        .accessDeniedHandler((request, response, accessDeniedException) ->
-                                JwtFiltro.escreverJson(response, 403, "Você não tem acesso a este recurso.")))
+                        .authenticationEntryPoint(respostaDeErro)
+                        .accessDeniedHandler(respostaDeErro))
                 .addFilterBefore(jwtFiltro, UsernamePasswordAuthenticationFilter.class)
                 .build();
     }

@@ -28,9 +28,13 @@ export function Cabecalho() {
     >
       <div className="h-1 bg-acao" />
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3">
-        <Link href="/" className="leading-none">
-          <span className="block font-display text-xl tracking-[0.18em]">PAULO ROBERTO</span>
-          <span className="block font-script text-2xl leading-none text-acao">Personal Trainer</span>
+        <Link href="/" className="flex items-center gap-3 leading-none">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo-marca.svg" alt="" width={44} height={44} className="h-11 w-11 shrink-0" />
+          <span>
+            <span className="block font-display text-xl tracking-[0.18em]">PAULO ROBERTO</span>
+            <span className="block font-script text-2xl leading-none text-acao">Personal Trainer</span>
+          </span>
         </Link>
         <nav className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
           <Link href="/" className="hover:text-acao">

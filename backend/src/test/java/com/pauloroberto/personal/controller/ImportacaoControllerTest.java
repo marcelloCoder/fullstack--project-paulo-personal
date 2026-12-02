@@ -78,14 +78,14 @@ class ImportacaoControllerTest {
                         ))
                         .cookie(sessao))
                 .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.mensagem").value("Você não tem acesso a este recurso."));
+                .andExpect(jsonPath("$.mensagem").value("Você não tem permissão para acessar esta área. Se acha que deveria ter, fale com o Paulo."));
 
         mockMvc.perform(post("/api/admin/importacoes/confirmar")
                         .cookie(sessao)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"alunoId\":null,\"itens\":[]}"))
                 .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.mensagem").value("Você não tem acesso a este recurso."));
+                .andExpect(jsonPath("$.mensagem").value("Você não tem permissão para acessar esta área. Se acha que deveria ter, fale com o Paulo."));
 
         verify(importacaoService, never()).previa(any(), any(), any(), any());
         verify(importacaoService, never()).confirmar(any());

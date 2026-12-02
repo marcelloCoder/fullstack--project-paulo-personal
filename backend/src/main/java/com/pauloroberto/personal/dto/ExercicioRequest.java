@@ -1,5 +1,6 @@
 package com.pauloroberto.personal.dto;
 
+import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -23,6 +24,7 @@ public record ExercicioRequest(
         Integer repeticoes,
         @NotNull(message = "Informe a carga em kg.")
         @DecimalMin(value = "0.0", inclusive = true, message = "A carga em kg não pode ser negativa.")
+        @DecimalMax(value = "999.99", message = "A carga pode ser de no máximo 999,99 kg.")
         BigDecimal cargaKg,
         @NotNull(message = "Informe o descanso em segundos.")
         @Min(value = 1, message = "O descanso deve ser um número inteiro de segundos a partir de 1.")

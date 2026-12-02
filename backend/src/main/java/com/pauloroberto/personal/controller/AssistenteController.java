@@ -2,13 +2,13 @@ package com.pauloroberto.personal.controller;
 
 import com.pauloroberto.personal.dto.AssistenteChatRequest;
 import com.pauloroberto.personal.dto.AssistenteChatResponse;
-import com.pauloroberto.personal.exception.RegraNegocioException;
 import com.pauloroberto.personal.model.Usuario;
 import com.pauloroberto.personal.service.AssistenteService;
+import com.pauloroberto.personal.service.exception.ArquivoInvalidoException;
+import com.pauloroberto.personal.service.exception.NaoAutenticadoException;
 
 import jakarta.validation.Valid;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -51,7 +51,7 @@ public class AssistenteController {
     ) {
         Usuario admin = atual(authentication);
         if (audio == null || audio.isEmpty()) {
-            throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "Envie um áudio para o assistente.");
+            throw new ArquivoInvalidoException("Envie um áudio para o assistente.");
         }
         try {
             return assistenteService.ouvir(
@@ -62,7 +62,7 @@ public class AssistenteController {
                     historico
             );
         } catch (IOException ex) {
-            throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "Não foi possível ler o áudio.");
+            throw new ArquivoInvalidoException("Não foi possível ler o áudio.");
         }
     }
 
@@ -70,6 +70,6 @@ public class AssistenteController {
         if (authentication != null && authentication.getPrincipal() instanceof Usuario usuario) {
             return usuario;
         }
-        throw new RegraNegocioException(HttpStatus.UNAUTHORIZED, "Faça login para continuar.");
+        throw new NaoAutenticadoException();
     }
 }

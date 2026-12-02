@@ -7,6 +7,8 @@ import { useAuth } from "@/components/provedor-auth";
 import { ApiError, api } from "@/lib/api";
 import { temDadosPendentes } from "@/lib/dados-aluno";
 import { botaoAcao, campo } from "@/lib/estilos";
+import { exemplos } from "@/lib/exemplos-campos";
+import { mascararTelefone } from "@/lib/telefone";
 import {
   alturaParaTexto,
   idadeParaTexto,
@@ -180,12 +182,13 @@ export function FormularioConfiguracoes() {
           }) && (
             <p className="text-sm text-acao">Há dados pendentes. Campos com * ainda precisam ser preenchidos.</p>
           )}
-        <Campo rotulo="Nome" valor={nome} aoMudar={setNome} obrigatorio autoComplete="name" />
-        <Campo rotulo="E-mail" tipo="email" valor={email} aoMudar={setEmail} obrigatorio autoComplete="email" />
+        <Campo rotulo="Nome" exemplo={exemplos.nome} valor={nome} aoMudar={setNome} obrigatorio autoComplete="name" />
+        <Campo rotulo="E-mail" exemplo={exemplos.email} tipo="email" valor={email} aoMudar={setEmail} obrigatorio autoComplete="email" />
         <Campo
           rotulo="Telefone"
+          exemplo={exemplos.telefone}
           valor={telefone}
-          aoMudar={setTelefone}
+          aoMudar={(valor) => setTelefone(mascararTelefone(valor))}
           obrigatorio={!admin}
           autoComplete="tel"
         />
@@ -196,19 +199,19 @@ export function FormularioConfiguracoes() {
               <input
                 required
                 inputMode="numeric"
-                placeholder="28"
+                placeholder={exemplos.idade}
                 value={idade}
                 onChange={(evento) => setIdade(evento.target.value)}
                 className={`${campo} mt-1`}
               />
             </label>
-            <Campo rotulo="Profissão" valor={profissao} aoMudar={setProfissao} obrigatorio />
+            <Campo rotulo="Profissão" exemplo={exemplos.profissao} valor={profissao} aoMudar={setProfissao} obrigatorio />
             <label className="block text-sm">
               <RotuloCampo texto="Altura (m)" pendente={!altura.trim()} />
               <input
                 required
                 inputMode="decimal"
-                placeholder="1,70"
+                placeholder={exemplos.altura}
                 value={altura}
                 onChange={(evento) => setAltura(evento.target.value)}
                 className={`${campo} mt-1`}
@@ -219,7 +222,7 @@ export function FormularioConfiguracoes() {
               <input
                 required
                 inputMode="decimal"
-                placeholder="72,5"
+                placeholder={exemplos.peso}
                 value={peso}
                 onChange={(evento) => setPeso(evento.target.value)}
                 className={`${campo} mt-1`}
@@ -229,6 +232,7 @@ export function FormularioConfiguracoes() {
               <RotuloCampo texto="Objetivo" pendente={!objetivo.trim()} />
               <textarea
                 required
+                placeholder={exemplos.objetivo}
                 value={objetivo}
                 maxLength={200}
                 onChange={(evento) => setObjetivo(evento.target.value)}
@@ -295,7 +299,9 @@ function Campo({
   obrigatorio = false,
   autoComplete,
   minimo,
+  exemplo,
 }: {
+  exemplo?: string;
   rotulo: string;
   valor: string;
   aoMudar: (valor: string) => void;
@@ -312,6 +318,7 @@ function Campo({
         required={obrigatorio}
         minLength={minimo}
         autoComplete={autoComplete}
+        placeholder={exemplo}
         value={valor}
         onChange={(evento) => aoMudar(evento.target.value)}
         className={`${campo} mt-1`}

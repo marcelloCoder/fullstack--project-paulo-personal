@@ -18,6 +18,8 @@ public interface FichaRepository extends JpaRepository<Ficha, Long> {
 
     boolean existsByAlunoId(Long alunoId);
 
+    long countByAlunoId(Long alunoId);
+
     List<Ficha> findByAlunoIdOrderByInicioDesc(Long alunoId);
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)

@@ -5,11 +5,13 @@ import com.pauloroberto.personal.dto.LoginRequest;
 import com.pauloroberto.personal.dto.PerfilAtualizacaoRequest;
 import com.pauloroberto.personal.dto.SenhaAtualizacaoRequest;
 import com.pauloroberto.personal.dto.UsuarioResponse;
-import com.pauloroberto.personal.exception.CredenciaisInvalidasException;
 import com.pauloroberto.personal.model.Usuario;
 import com.pauloroberto.personal.service.AuthService;
 import com.pauloroberto.personal.service.CookieService;
 import com.pauloroberto.personal.service.JwtService;
+import com.pauloroberto.personal.service.LoginRateLimiter;
+import com.pauloroberto.personal.service.exception.CredenciaisInvalidasException;
+import com.pauloroberto.personal.service.exception.NaoAutenticadoException;
 
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -32,11 +34,18 @@ public class AuthController {
     private final AuthService authService;
     private final JwtService jwtService;
     private final CookieService cookieService;
+    private final LoginRateLimiter loginRateLimiter;
 
-    public AuthController(AuthService authService, JwtService jwtService, CookieService cookieService) {
+    public AuthController(
+            AuthService authService,
+            JwtService jwtService,
+            CookieService cookieService,
+            LoginRateLimiter loginRateLimiter
+    ) {
         this.authService = authService;
         this.jwtService = jwtService;
         this.cookieService = cookieService;
+        this.loginRateLimiter = loginRateLimiter;
     }
 
     @PostMapping("/register")
@@ -45,19 +54,30 @@ public class AuthController {
             HttpServletResponse response
     ) {
         UsuarioResponse usuario = authService.cadastrar(request);
-        escreverCookie(response, jwtService.gerar(usuario.id()));
+        escreverCookie(response, jwtService.gerar(usuario.id(), 0));
         return ResponseEntity.status(HttpStatus.CREATED).body(usuario);
     }
 
     @PostMapping("/login")
     public UsuarioResponse entrar(@Valid @RequestBody LoginRequest request, HttpServletResponse response) {
-        UsuarioResponse usuario = authService.autenticar(request);
-        escreverCookie(response, jwtService.gerar(usuario.id()));
+        loginRateLimiter.verificar(request.email());
+        UsuarioResponse usuario;
+        try {
+            usuario = authService.autenticar(request);
+        } catch (CredenciaisInvalidasException ex) {
+            loginRateLimiter.registrarFalha(request.email());
+            throw ex;
+        }
+        loginRateLimiter.limpar(request.email());
+        escreverCookie(response, jwtService.gerar(usuario.id(), authService.versaoSessao(usuario.id())));
         return usuario;
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<Void> sair(HttpServletResponse response) {
+    public ResponseEntity<Void> sair(Authentication authentication, HttpServletResponse response) {
+        if (authentication != null && authentication.getPrincipal() instanceof Usuario usuario) {
+            authService.encerrarSessoes(usuario.getId());
+        }
         response.addHeader(HttpHeaders.SET_COOKIE, cookieService.limpar().toString());
         return ResponseEntity.noContent().build();
     }
@@ -78,9 +98,12 @@ public class AuthController {
     @PutMapping("/me/senha")
     public ResponseEntity<Void> alterarSenha(
             @Valid @RequestBody SenhaAtualizacaoRequest request,
-            Authentication authentication
+            Authentication authentication,
+            HttpServletResponse response
     ) {
-        authService.alterarSenha(atual(authentication).getId(), request);
+        Long id = atual(authentication).getId();
+        int versao = authService.alterarSenha(id, request);
+        escreverCookie(response, jwtService.gerar(id, versao));
         return ResponseEntity.noContent().build();
     }
 
@@ -92,6 +115,6 @@ public class AuthController {
         if (authentication != null && authentication.getPrincipal() instanceof Usuario usuario) {
             return usuario;
         }
-        throw new CredenciaisInvalidasException("Faça login para continuar.");
+        throw new NaoAutenticadoException();
     }
 }

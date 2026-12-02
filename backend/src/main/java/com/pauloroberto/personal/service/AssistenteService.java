@@ -11,13 +11,14 @@ import com.pauloroberto.personal.dto.RascunhoAlunoResponse;
 import com.pauloroberto.personal.dto.RascunhoExercicioResponse;
 import com.pauloroberto.personal.dto.RascunhoFichaResponse;
 import com.pauloroberto.personal.dto.RascunhoTreinoResponse;
-import com.pauloroberto.personal.exception.RecursoNaoEncontradoException;
-import com.pauloroberto.personal.exception.RegraNegocioException;
+import com.pauloroberto.personal.service.exception.ArquivoInvalidoException;
+import com.pauloroberto.personal.service.exception.DadosInvalidosException;
+import com.pauloroberto.personal.service.exception.RecursoNaoEncontradoException;
+import com.pauloroberto.personal.service.exception.RegraNegocioException;
 import com.pauloroberto.personal.util.Textos;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -74,19 +75,19 @@ public class AssistenteService {
     ) {
         rateLimiter.verificar(adminId);
         if (audio == null || audio.length == 0) {
-            throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "Envie um áudio para o assistente.");
+            throw new ArquivoInvalidoException("Envie um áudio para o assistente.");
         }
         if (audio.length > AUDIO_MAX_BYTES) {
-            throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "O áudio pode ter no máximo 2 MB.");
+            throw new ArquivoInvalidoException("O áudio pode ter no máximo 2 MB.");
         }
         String mime = normalizarMime(mimeType);
         if (!AUDIO_MIMES.contains(mime)) {
-            throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "Envie um áudio em formato compatível.");
+            throw new ArquivoInvalidoException("Envie um áudio em formato compatível.");
         }
 
         String transcricao = limparTranscricao(geminiClient.transcrever(audio, mime));
         if (transcricao.isBlank()) {
-            throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "Não consegui entender o áudio. Tente de novo.");
+            throw new ArquivoInvalidoException("Não consegui entender o áudio. Tente de novo.");
         }
 
         AssistenteChatResponse resposta = responder(new AssistenteChatRequest(
@@ -162,7 +163,7 @@ public class AssistenteService {
             }
             return sb.toString();
         } catch (RecursoNaoEncontradoException ex) {
-            throw new RegraNegocioException(HttpStatus.NOT_FOUND, "Aluno não encontrado para o assistente.");
+            throw new RecursoNaoEncontradoException("O assistente não encontrou este aluno. Ele pode ter sido excluído; atualize a página.");
         } catch (Exception ex) {
             logger.warn("Não foi possível montar contexto do aluno {}: {}", alunoId, ex.getMessage());
             return "Não foi possível carregar o aluno " + alunoId + ".";
@@ -290,13 +291,13 @@ public class AssistenteService {
         try {
             raiz = jsonMapper.readTree(historicoJson);
         } catch (Exception ex) {
-            throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "Não foi possível ler o histórico da conversa.");
+            throw new DadosInvalidosException("Não foi possível ler o histórico da conversa.");
         }
         if (!raiz.isArray()) {
-            throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "Não foi possível ler o histórico da conversa.");
+            throw new DadosInvalidosException("Não foi possível ler o histórico da conversa.");
         }
         if (raiz.size() > HISTORICO_ENTRADA_MAX) {
-            throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "O histórico pode ter no máximo 20 mensagens.");
+            throw new DadosInvalidosException("O histórico pode ter no máximo 20 mensagens.");
         }
         List<AssistenteMensagemRequest> historico = new ArrayList<>();
         for (JsonNode item : raiz) {

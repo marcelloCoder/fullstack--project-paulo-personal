@@ -5,17 +5,19 @@ import com.pauloroberto.personal.dto.LoginRequest;
 import com.pauloroberto.personal.dto.PerfilAtualizacaoRequest;
 import com.pauloroberto.personal.dto.SenhaAtualizacaoRequest;
 import com.pauloroberto.personal.dto.UsuarioResponse;
-import com.pauloroberto.personal.exception.CredenciaisInvalidasException;
-import com.pauloroberto.personal.exception.RegraNegocioException;
 import com.pauloroberto.personal.model.Papel;
 import com.pauloroberto.personal.model.Usuario;
 import com.pauloroberto.personal.repository.UsuarioRepository;
+import com.pauloroberto.personal.service.exception.CredenciaisInvalidasException;
+import com.pauloroberto.personal.service.exception.DadosInvalidosException;
+import com.pauloroberto.personal.service.exception.EmailEmUsoException;
+import com.pauloroberto.personal.service.exception.NaoAutenticadoException;
+import com.pauloroberto.personal.service.exception.SenhaAtualIncorretaException;
 import com.pauloroberto.personal.util.Medidas;
 import com.pauloroberto.personal.util.Textos;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,7 +41,7 @@ public class AuthService {
     public UsuarioResponse cadastrar(CadastroRequest request) {
         String email = request.email().trim().toLowerCase(Locale.ROOT);
         if (usuarioRepository.findByEmailIgnoreCase(email).isPresent()) {
-            throw new RegraNegocioException(HttpStatus.CONFLICT, "Este e-mail já está em uso.");
+            throw new EmailEmUsoException();
         }
         Usuario usuario = new Usuario();
         usuario.setNome(request.nome().trim());
@@ -66,9 +68,9 @@ public class AuthService {
     public UsuarioResponse autenticar(LoginRequest request) {
         String email = request.email().trim().toLowerCase(Locale.ROOT);
         Usuario usuario = usuarioRepository.findByEmailIgnoreCase(email)
-                .orElseThrow(() -> new CredenciaisInvalidasException("E-mail ou senha inválidos."));
+                .orElseThrow(() -> new CredenciaisInvalidasException());
         if (!passwordEncoder.matches(request.senha(), usuario.getSenhaHash())) {
-            throw new CredenciaisInvalidasException("E-mail ou senha inválidos.");
+            throw new CredenciaisInvalidasException();
         }
         logger.info("Login de {}", usuario.getEmail());
         return UsuarioResponse.de(usuario);
@@ -80,7 +82,7 @@ public class AuthService {
         String email = request.email().trim().toLowerCase(Locale.ROOT);
         usuarioRepository.findByEmailIgnoreCase(email).ifPresent(outro -> {
             if (!outro.getId().equals(usuario.getId())) {
-                throw new RegraNegocioException(HttpStatus.CONFLICT, "Este e-mail já está em uso.");
+                throw new EmailEmUsoException();
             }
         });
         usuario.setNome(request.nome().trim());
@@ -104,51 +106,68 @@ public class AuthService {
         return UsuarioResponse.de(usuario);
     }
 
+    @Transactional(readOnly = true)
+    public int versaoSessao(Long id) {
+        return carregar(id).getSessaoVersao();
+    }
+
+    /** Invalida todos os tokens já emitidos para o usuário (logout em todos os aparelhos). */
     @Transactional
-    public void alterarSenha(Long id, SenhaAtualizacaoRequest request) {
+    public void encerrarSessoes(Long id) {
+        usuarioRepository.findById(id).ifPresent(usuario -> {
+            usuario.setSessaoVersao(usuario.getSessaoVersao() + 1);
+            logger.info("Sessões encerradas: {}", usuario.getId());
+        });
+    }
+
+    /** Troca a senha, derruba as sessões antigas e devolve a nova versão de sessão. */
+    @Transactional
+    public int alterarSenha(Long id, SenhaAtualizacaoRequest request) {
         Usuario usuario = carregar(id);
         if (!passwordEncoder.matches(request.senhaAtual(), usuario.getSenhaHash())) {
-            throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "A senha atual não confere.");
+            throw new SenhaAtualIncorretaException();
         }
         usuario.setSenhaHash(passwordEncoder.encode(request.senhaNova()));
+        usuario.setSessaoVersao(usuario.getSessaoVersao() + 1);
         logger.info("Senha alterada: {}", usuario.getId());
+        return usuario.getSessaoVersao();
     }
 
     private void exigirDadosDoAluno(PerfilAtualizacaoRequest request) {
         if (Textos.limpar(request.telefone()) == null) {
-            throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "Informe o telefone.");
+            throw new DadosInvalidosException("Informe o telefone.");
         }
         if (request.idade() == null) {
-            throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "Informe a idade.");
+            throw new DadosInvalidosException("Informe a idade.");
         }
         if (Textos.limpar(request.profissao()) == null) {
-            throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "Informe a profissão.");
+            throw new DadosInvalidosException("Informe a profissão.");
         }
         if (request.alturaM() == null) {
-            throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "Informe a altura.");
+            throw new DadosInvalidosException("Informe a altura.");
         }
         if (request.pesoKg() == null) {
-            throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "Informe o peso.");
+            throw new DadosInvalidosException("Informe o peso.");
         }
         if (Textos.limpar(request.objetivo()) == null) {
-            throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "Informe o objetivo.");
+            throw new DadosInvalidosException("Informe o objetivo.");
         }
         if (Textos.limpar(request.problemasSaude()) == null) {
-            throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "Informe os problemas de saúde.");
+            throw new DadosInvalidosException("Informe os problemas de saúde.");
         }
         if (Textos.limpar(request.tempoTreino()) == null) {
-            throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "Informe há quanto tempo treina.");
+            throw new DadosInvalidosException("Informe há quanto tempo treina.");
         }
         if (Textos.limpar(request.lesao()) == null) {
-            throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "Informe a lesão.");
+            throw new DadosInvalidosException("Informe a lesão.");
         }
         if (Textos.limpar(request.movimentosLimitados()) == null) {
-            throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "Informe os movimentos limitados.");
+            throw new DadosInvalidosException("Informe os movimentos limitados.");
         }
     }
 
     private Usuario carregar(Long id) {
         return usuarioRepository.findById(id)
-                .orElseThrow(() -> new CredenciaisInvalidasException("Faça login para continuar."));
+                .orElseThrow(() -> new NaoAutenticadoException());
     }
 }

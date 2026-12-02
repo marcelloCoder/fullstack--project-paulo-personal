@@ -2,12 +2,13 @@ package com.pauloroberto.personal.service;
 
 import com.pauloroberto.personal.dto.AlunoCadastroRequest;
 import com.pauloroberto.personal.dto.AlunoResponse;
-import com.pauloroberto.personal.exception.RecursoNaoEncontradoException;
-import com.pauloroberto.personal.exception.RegraNegocioException;
 import com.pauloroberto.personal.model.Papel;
 import com.pauloroberto.personal.model.Usuario;
 import com.pauloroberto.personal.repository.FichaRepository;
 import com.pauloroberto.personal.repository.UsuarioRepository;
+import com.pauloroberto.personal.service.exception.EmailEmUsoException;
+import com.pauloroberto.personal.service.exception.RecursoNaoEncontradoException;
+import com.pauloroberto.personal.service.exception.RegraNegocioException;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -140,7 +141,7 @@ class AlunoServiceTest {
                 "Nenhuma",
                 "Nenhum",
                 null
-        ))).isInstanceOf(RegraNegocioException.class);
+        ))).isInstanceOf(EmailEmUsoException.class);
     }
 
     @Test

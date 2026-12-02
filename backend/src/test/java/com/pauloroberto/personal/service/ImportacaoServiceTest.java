@@ -9,10 +9,10 @@ import com.pauloroberto.personal.dto.ImportacaoItemRequest;
 import com.pauloroberto.personal.dto.ImportacaoItemResponse;
 import com.pauloroberto.personal.dto.ImportacaoPreviaResponse;
 import com.pauloroberto.personal.dto.ImportacaoResultadoResponse;
-import com.pauloroberto.personal.exception.RegraNegocioException;
 import com.pauloroberto.personal.model.Papel;
 import com.pauloroberto.personal.model.Usuario;
 import com.pauloroberto.personal.repository.UsuarioRepository;
+import com.pauloroberto.personal.service.exception.ArquivoInvalidoException;
 
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
@@ -220,7 +220,7 @@ class ImportacaoServiceTest {
     @Test
     void rejeitaArquivoDeTipoNaoPermitidoAntesDeChamarOAssistente() {
         assertThatThrownBy(() -> service.previa(1L, "virus.exe", new byte[]{1, 2, 3, 4}, null))
-                .isInstanceOf(RegraNegocioException.class);
+                .isInstanceOf(ArquivoInvalidoException.class);
         verify(geminiClient, never()).lerDocumento(anyString(), any(), any(), any());
         verify(limitador, never()).verificar(anyLong(), anyString());
     }

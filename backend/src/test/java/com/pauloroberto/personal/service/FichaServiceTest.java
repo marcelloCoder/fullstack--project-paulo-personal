@@ -4,13 +4,13 @@ import com.pauloroberto.personal.dto.ExercicioRequest;
 import com.pauloroberto.personal.dto.FichaRequest;
 import com.pauloroberto.personal.dto.FichaResponse;
 import com.pauloroberto.personal.dto.TreinoRequest;
-import com.pauloroberto.personal.exception.RecursoNaoEncontradoException;
-import com.pauloroberto.personal.exception.RegraNegocioException;
 import com.pauloroberto.personal.model.Ficha;
 import com.pauloroberto.personal.model.Papel;
 import com.pauloroberto.personal.model.Usuario;
 import com.pauloroberto.personal.repository.FichaRepository;
 import com.pauloroberto.personal.repository.UsuarioRepository;
+import com.pauloroberto.personal.service.exception.RecursoNaoEncontradoException;
+import com.pauloroberto.personal.service.exception.RegraNegocioException;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -26,6 +26,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -178,6 +179,40 @@ class FichaServiceTest {
         ficha.setTitulo("Ficha " + id);
         ficha.setInicio(LocalDate.of(2026, 11, 9));
         return ficha;
+    }
+
+    @Test
+    void recusaDataDeInicioAbsurda() {
+        when(usuarioRepository.findByIdAndPapel(5L, Papel.ALUNO)).thenReturn(Optional.of(aluno()));
+        FichaRequest base = pedido();
+        FichaRequest futuro = new FichaRequest(base.titulo(), base.objetivo(), base.observacao(),
+                LocalDate.of(9999, 12, 31), base.treinos());
+
+        assertThatThrownBy(() -> fichaService.criar(5L, futuro))
+                .isInstanceOf(RegraNegocioException.class)
+                .hasMessageContaining("data de início");
+    }
+
+    @Test
+    void recusaFichaAlemDoLimiteDeVinte() {
+        when(usuarioRepository.findByIdAndPapel(5L, Papel.ALUNO)).thenReturn(Optional.of(aluno()));
+        when(fichaRepository.countByAlunoId(5L)).thenReturn((long) FichaService.LIMITE_FICHAS_POR_ALUNO);
+
+        assertThatThrownBy(() -> fichaService.criar(5L, pedido()))
+                .isInstanceOf(RegraNegocioException.class)
+                .hasMessageContaining("20 fichas");
+        verify(fichaRepository, never()).saveAndFlush(any(Ficha.class));
+    }
+
+    @Test
+    void aceitaFichaAteOVigesimo() {
+        when(usuarioRepository.findByIdAndPapel(5L, Papel.ALUNO)).thenReturn(Optional.of(aluno()));
+        when(fichaRepository.countByAlunoId(5L)).thenReturn((long) FichaService.LIMITE_FICHAS_POR_ALUNO - 1);
+        when(fichaRepository.saveAndFlush(any(Ficha.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        fichaService.criar(5L, pedido());
+
+        verify(fichaRepository).saveAndFlush(any(Ficha.class));
     }
 
     private FichaRequest pedido() {

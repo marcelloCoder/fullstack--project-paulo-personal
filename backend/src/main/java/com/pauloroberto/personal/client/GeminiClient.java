@@ -1,11 +1,13 @@
 package com.pauloroberto.personal.client;
 
 import com.pauloroberto.personal.config.GeminiProperties;
-import com.pauloroberto.personal.exception.RegraNegocioException;
+import com.pauloroberto.personal.service.exception.ArquivoInvalidoException;
+import com.pauloroberto.personal.service.exception.FalhaServicoExternoException;
+import com.pauloroberto.personal.service.exception.LimiteExcedidoException;
+import com.pauloroberto.personal.service.exception.ServicoIndisponivelException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
@@ -41,10 +43,7 @@ public class GeminiClient {
 
     public String gerar(String systemPrompt, List<Conteudo> historico) {
         if (!propriedades.configurado()) {
-            throw new RegraNegocioException(
-                    HttpStatus.SERVICE_UNAVAILABLE,
-                    "Assistente indisponível. Configure GEMINI_API_KEY no servidor."
-            );
+            throw new ServicoIndisponivelException("Assistente indisponível. Configure GEMINI_API_KEY no servidor.");
         }
 
         ObjectNode corpo = jsonMapper.createObjectNode();
@@ -68,10 +67,7 @@ public class GeminiClient {
 
     public String transcrever(byte[] audio, String mimeType) {
         if (!propriedades.configurado()) {
-            throw new RegraNegocioException(
-                    HttpStatus.SERVICE_UNAVAILABLE,
-                    "Assistente indisponível. Configure GEMINI_API_KEY no servidor."
-            );
+            throw new ServicoIndisponivelException("Assistente indisponível. Configure GEMINI_API_KEY no servidor.");
         }
 
         ObjectNode corpo = jsonMapper.createObjectNode();
@@ -96,13 +92,10 @@ public class GeminiClient {
 
     public String lerDocumento(String instrucao, String texto, byte[] dados, String mimeType) {
         if (!propriedades.configurado()) {
-            throw new RegraNegocioException(
-                    HttpStatus.SERVICE_UNAVAILABLE,
-                    "Assistente indisponível. Configure GEMINI_API_KEY no servidor."
-            );
+            throw new ServicoIndisponivelException("Assistente indisponível. Configure GEMINI_API_KEY no servidor.");
         }
         if ((texto == null || texto.isBlank()) && (dados == null || dados.length == 0)) {
-            throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "Não encontrei texto neste arquivo.");
+            throw new ArquivoInvalidoException("Não encontrei texto neste arquivo.");
         }
 
         ObjectNode corpo = jsonMapper.createObjectNode();
@@ -152,14 +145,12 @@ public class GeminiClient {
                 }
             }
             throw falhaGemini(ex);
-        } catch (RegraNegocioException ex) {
+        } catch (FalhaServicoExternoException | LimiteExcedidoException | ArquivoInvalidoException
+                 | ServicoIndisponivelException ex) {
             throw ex;
         } catch (Exception ex) {
             logger.error("Falha ao chamar Gemini", ex);
-            throw new RegraNegocioException(
-                    HttpStatus.BAD_GATEWAY,
-                    "Não foi possível falar com o assistente agora. Tente de novo."
-            );
+            throw new FalhaServicoExternoException("Não foi possível falar com o assistente agora. Tente de novo.");
         }
     }
 
@@ -178,28 +169,22 @@ public class GeminiClient {
         return (status == 404 || status == 503) && modelo != null && !modelo.equals(MODELO_RESERVA);
     }
 
-    private RegraNegocioException falhaGemini(RestClientResponseException ex) {
+    private RuntimeException falhaGemini(RestClientResponseException ex) {
         logger.warn("Gemini respondeu {} — {}", ex.getStatusCode().value(), ex.getResponseBodyAsString());
         if (ex.getStatusCode().value() == 429) {
-            return new RegraNegocioException(
-                    HttpStatus.TOO_MANY_REQUESTS,
-                    "O limite gratuito do Gemini foi atingido. Tente de novo em instantes."
-            );
+            return new LimiteExcedidoException("O limite gratuito do Gemini foi atingido. Tente de novo em instantes.");
         }
-        return new RegraNegocioException(
-                HttpStatus.BAD_GATEWAY,
-                "Não foi possível falar com o assistente agora. Tente de novo."
-        );
+        return new FalhaServicoExternoException("Não foi possível falar com o assistente agora. Tente de novo.");
     }
 
     private String extrairTexto(String respostaBruta) {
         if (respostaBruta == null || respostaBruta.isBlank()) {
-            throw new RegraNegocioException(HttpStatus.BAD_GATEWAY, "O assistente não retornou conteúdo.");
+            throw new FalhaServicoExternoException("O assistente não retornou conteúdo.");
         }
         JsonNode raiz = jsonMapper.readTree(respostaBruta);
         JsonNode texto = raiz.path("candidates").path(0).path("content").path("parts").path(0).path("text");
         if (!texto.isTextual() || texto.asText().isBlank()) {
-            throw new RegraNegocioException(HttpStatus.BAD_GATEWAY, "O assistente não retornou conteúdo útil.");
+            throw new FalhaServicoExternoException("O assistente não retornou conteúdo útil.");
         }
         return texto.asText();
     }

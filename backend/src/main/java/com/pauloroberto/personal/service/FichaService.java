@@ -1,13 +1,12 @@
 package com.pauloroberto.personal.service;
 
+import java.time.LocalDate;
 import com.pauloroberto.personal.dto.ExercicioRequest;
 import com.pauloroberto.personal.dto.ExercicioResponse;
 import com.pauloroberto.personal.dto.FichaRequest;
 import com.pauloroberto.personal.dto.FichaResponse;
 import com.pauloroberto.personal.dto.TreinoRequest;
 import com.pauloroberto.personal.dto.TreinoResponse;
-import com.pauloroberto.personal.exception.RecursoNaoEncontradoException;
-import com.pauloroberto.personal.exception.RegraNegocioException;
 import com.pauloroberto.personal.model.Exercicio;
 import com.pauloroberto.personal.model.Ficha;
 import com.pauloroberto.personal.model.Papel;
@@ -15,12 +14,14 @@ import com.pauloroberto.personal.model.Treino;
 import com.pauloroberto.personal.model.Usuario;
 import com.pauloroberto.personal.repository.FichaRepository;
 import com.pauloroberto.personal.repository.UsuarioRepository;
+import com.pauloroberto.personal.service.exception.DadosInvalidosException;
+import com.pauloroberto.personal.service.exception.RecursoNaoEncontradoException;
+import com.pauloroberto.personal.service.exception.RegraNegocioException;
 import com.pauloroberto.personal.util.DiasSemana;
 import com.pauloroberto.personal.util.Textos;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,6 +37,7 @@ import java.util.stream.Collectors;
 public class FichaService {
 
     private static final Logger logger = LoggerFactory.getLogger(FichaService.class);
+    public static final int LIMITE_FICHAS_POR_ALUNO = 20;
     private static final String SEM_FICHA = "Você ainda não tem uma ficha ativa. Fale com o Paulo.";
 
     private final FichaRepository fichaRepository;
@@ -64,6 +66,10 @@ public class FichaService {
     @Transactional
     public FichaResponse criar(Long alunoId, FichaRequest request) {
         Usuario aluno = garantirAluno(alunoId);
+        if (fichaRepository.countByAlunoId(alunoId) >= LIMITE_FICHAS_POR_ALUNO) {
+            throw new RegraNegocioException("Este aluno já tem " + LIMITE_FICHAS_POR_ALUNO
+                    + " fichas. Exclua uma ficha antiga antes de criar outra.");
+        }
         Ficha ficha = new Ficha();
         ficha.setAluno(aluno);
         ficha.setAtiva(false);
@@ -125,18 +131,19 @@ public class FichaService {
 
     private Usuario garantirAluno(Long alunoId) {
         return usuarioRepository.findByIdAndPapel(alunoId, Papel.ALUNO)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Aluno não encontrado."));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Não encontramos este aluno. Ele pode ter sido excluído; atualize a lista."));
     }
 
     private Ficha carregar(Long id) {
         return fichaRepository.findById(id)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Ficha não encontrada."));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Não encontramos esta ficha. Ela pode ter sido removida; atualize a página."));
     }
 
     private void aplicar(Ficha ficha, FichaRequest request) {
         ficha.setTitulo(request.titulo().trim());
         ficha.setObjetivo(Textos.limpar(request.objetivo()));
         ficha.setObservacao(Textos.limpar(request.observacao()));
+        validarInicio(request.inicio());
         ficha.setInicio(request.inicio());
         ficha.limparTreinos();
         List<TreinoRequest> treinos = request.treinos();
@@ -165,18 +172,23 @@ public class FichaService {
         }
     }
 
+    private void validarInicio(LocalDate inicio) {
+        LocalDate hoje = LocalDate.now();
+        if (inicio.isBefore(hoje.minusYears(10)) || inicio.isAfter(hoje.plusYears(1))) {
+            throw new RegraNegocioException("A data de início precisa estar entre 10 anos atrás e 1 ano à frente.");
+        }
+    }
+
     private void validarDiasUnicos(List<TreinoRequest> treinos) {
         Set<Integer> usados = new HashSet<>();
         for (TreinoRequest treino : treinos) {
             List<Integer> dias = treino.diasSemana() == null ? List.of() : treino.diasSemana();
             for (Integer dia : dias) {
                 if (dia == null || dia < 0 || dia > 6) {
-                    throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "Dia da semana inválido.");
+                    throw new DadosInvalidosException("Dia da semana inválido.");
                 }
                 if (!usados.add(dia)) {
-                    throw new RegraNegocioException(
-                            HttpStatus.BAD_REQUEST,
-                            "O dia " + DiasSemana.nome(dia) + " já está atribuído a outro treino."
+                    throw new RegraNegocioException("O dia " + DiasSemana.nome(dia) + " já está atribuído a outro treino."
                     );
                 }
             }
@@ -192,10 +204,10 @@ public class FichaService {
 
     private BigDecimal normalizarCargaKg(BigDecimal cargaKg) {
         if (cargaKg == null) {
-            throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "Informe a carga em kg.");
+            throw new DadosInvalidosException("Informe a carga em kg.");
         }
         if (cargaKg.compareTo(BigDecimal.ZERO) < 0) {
-            throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "A carga em kg não pode ser negativa.");
+            throw new DadosInvalidosException("A carga em kg não pode ser negativa.");
         }
         return cargaKg.setScale(2, RoundingMode.HALF_UP);
     }

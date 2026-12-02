@@ -3,18 +3,18 @@ package com.pauloroberto.personal.service;
 import com.pauloroberto.personal.dto.AlunoAtualizacaoRequest;
 import com.pauloroberto.personal.dto.AlunoCadastroRequest;
 import com.pauloroberto.personal.dto.AlunoResponse;
-import com.pauloroberto.personal.exception.RecursoNaoEncontradoException;
-import com.pauloroberto.personal.exception.RegraNegocioException;
 import com.pauloroberto.personal.model.Papel;
 import com.pauloroberto.personal.model.Usuario;
 import com.pauloroberto.personal.repository.FichaRepository;
 import com.pauloroberto.personal.repository.UsuarioRepository;
+import com.pauloroberto.personal.service.exception.EmailEmUsoException;
+import com.pauloroberto.personal.service.exception.RecursoNaoEncontradoException;
+import com.pauloroberto.personal.service.exception.RegraNegocioException;
 import com.pauloroberto.personal.util.Medidas;
 import com.pauloroberto.personal.util.Textos;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -45,7 +45,7 @@ public class AlunoService {
     public AlunoResponse cadastrar(AlunoCadastroRequest request) {
         String email = request.email().trim().toLowerCase(Locale.ROOT);
         if (usuarioRepository.findByEmailIgnoreCase(email).isPresent()) {
-            throw new RegraNegocioException(HttpStatus.CONFLICT, "Este e-mail já está em uso.");
+            throw new EmailEmUsoException();
         }
         Usuario aluno = new Usuario();
         aluno.setNome(request.nome().trim());
@@ -72,7 +72,8 @@ public class AlunoService {
     @Transactional
     public List<AlunoResponse> listar(String busca) {
         String termo = Textos.limpar(busca);
-        return usuarioRepository.buscarAlunos(Papel.ALUNO, termo == null ? "" : termo).stream()
+        String seguro = termo == null ? "" : termo.replace("!", "!!").replace("%", "!%").replace("_", "!_");
+        return usuarioRepository.buscarAlunos(Papel.ALUNO, seguro).stream()
                 .map(aluno -> AlunoResponse.de(sincronizarAtivoPorFichas(aluno)))
                 .toList();
     }
@@ -88,7 +89,7 @@ public class AlunoService {
         String email = request.email().trim().toLowerCase(Locale.ROOT);
         usuarioRepository.findByEmailIgnoreCase(email).ifPresent(outro -> {
             if (!outro.getId().equals(aluno.getId())) {
-                throw new RegraNegocioException(HttpStatus.CONFLICT, "Este e-mail já está em uso.");
+                throw new EmailEmUsoException();
             }
         });
         aluno.setNome(request.nome().trim());
@@ -113,16 +114,10 @@ public class AlunoService {
     public AlunoResponse alterarAtivo(Long id, boolean ativo) {
         Usuario aluno = sincronizarAtivoPorFichas(carregar(id));
         if (ativo && !aluno.isAtivo()) {
-            throw new RegraNegocioException(
-                    HttpStatus.BAD_REQUEST,
-                    "Cadastre uma ficha para ativar este aluno."
-            );
+            throw new RegraNegocioException("Cadastre uma ficha para ativar este aluno.");
         }
         if (!ativo && aluno.isAtivo()) {
-            throw new RegraNegocioException(
-                    HttpStatus.BAD_REQUEST,
-                    "Alunos com ficha ficam ativos. Remova as fichas para desativar."
-            );
+            throw new RegraNegocioException("Alunos com ficha ficam ativos. Remova as fichas para desativar.");
         }
         logger.info("Status do aluno {}: {}", aluno.getId(), aluno.isAtivo() ? "ativo" : "desativado");
         return AlunoResponse.de(aluno);
@@ -151,6 +146,6 @@ public class AlunoService {
 
     private Usuario carregar(Long id) {
         return usuarioRepository.findByIdAndPapel(id, Papel.ALUNO)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Aluno não encontrado."));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Não encontramos este aluno. Ele pode ter sido excluído; atualize a lista."));
     }
 }

@@ -5,11 +5,12 @@ import com.pauloroberto.personal.dto.LoginRequest;
 import com.pauloroberto.personal.dto.PerfilAtualizacaoRequest;
 import com.pauloroberto.personal.dto.SenhaAtualizacaoRequest;
 import com.pauloroberto.personal.dto.UsuarioResponse;
-import com.pauloroberto.personal.exception.CredenciaisInvalidasException;
-import com.pauloroberto.personal.exception.RegraNegocioException;
 import com.pauloroberto.personal.model.Papel;
 import com.pauloroberto.personal.model.Usuario;
 import com.pauloroberto.personal.repository.UsuarioRepository;
+import com.pauloroberto.personal.service.exception.CredenciaisInvalidasException;
+import com.pauloroberto.personal.service.exception.EmailEmUsoException;
+import com.pauloroberto.personal.service.exception.SenhaAtualIncorretaException;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -105,7 +106,7 @@ class AuthServiceTest {
                         "Nenhuma",
                         "Nenhum"
                 )
-        )).isInstanceOf(RegraNegocioException.class);
+        )).isInstanceOf(EmailEmUsoException.class);
     }
 
     @Test
@@ -181,7 +182,7 @@ class AuthServiceTest {
         assertThatThrownBy(() -> authService.atualizarPerfil(
                 1L,
                 new PerfilAtualizacaoRequest("Ana", "paulo@personal.local", null, null, null, null, null, null, null, null, null, null)
-        )).isInstanceOf(RegraNegocioException.class);
+        )).isInstanceOf(EmailEmUsoException.class);
     }
 
     @Test
@@ -229,8 +230,8 @@ class AuthServiceTest {
         when(passwordEncoder.matches("errada", "hash")).thenReturn(false);
 
         assertThatThrownBy(() -> authService.alterarSenha(1L, new SenhaAtualizacaoRequest("errada", "senha-nova")))
-                .isInstanceOf(RegraNegocioException.class)
-                .hasMessage("A senha atual não confere.");
+                .isInstanceOf(SenhaAtualIncorretaException.class)
+                .hasMessage("A senha atual não confere. Confira e tente de novo.");
     }
 
     private Usuario alunoAtivo() {

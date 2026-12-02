@@ -7,11 +7,12 @@ import com.pauloroberto.personal.dto.ImportacaoItemResponse;
 import com.pauloroberto.personal.dto.ImportacaoPreviaResponse;
 import com.pauloroberto.personal.dto.ImportacaoResultadoItem;
 import com.pauloroberto.personal.dto.ImportacaoResultadoResponse;
-import com.pauloroberto.personal.exception.RegraNegocioException;
+import com.pauloroberto.personal.service.exception.DadosInvalidosException;
+import com.pauloroberto.personal.service.exception.NaoAutenticadoException;
+import com.pauloroberto.personal.service.exception.RegraNegocioException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -63,7 +64,7 @@ public class ImportacaoService {
 
     public ImportacaoPreviaResponse previa(Long adminId, String nomeArquivo, byte[] bytes, Long alunoId) {
         if (adminId == null) {
-            throw new RegraNegocioException(HttpStatus.UNAUTHORIZED, "Faça login para continuar.");
+            throw new NaoAutenticadoException();
         }
         LeitorDocumento.Conteudo conteudo = leitorDocumento.ler(nomeArquivo, bytes);
         limitador.verificar(adminId, "Muitas importações em pouco tempo. Aguarde um minuto e tente de novo.");
@@ -78,7 +79,7 @@ public class ImportacaoService {
 
     public ImportacaoResultadoResponse confirmar(ImportacaoConfirmacaoRequest pedido) {
         if (pedido.itens().isEmpty()) {
-            throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "Não há dados para importar.");
+            throw new DadosInvalidosException("Não há dados para importar.");
         }
         Avaliacao avaliacao = avaliador.avaliar(pedido.itens(), pedido.alunoId());
         if (pedido.alunoId() != null) {

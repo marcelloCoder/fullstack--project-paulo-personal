@@ -6,6 +6,8 @@ import { RotuloCampo } from "@/components/rotulo-campo";
 import { useAuth } from "@/components/provedor-auth";
 import { ApiError, api } from "@/lib/api";
 import { botaoAcao, campo } from "@/lib/estilos";
+import { exemplos } from "@/lib/exemplos-campos";
+import { mascararTelefone } from "@/lib/telefone";
 import { textoParaAltura, textoParaIdade, textoParaPeso } from "@/lib/peso";
 import type { Usuario } from "@/lib/tipos";
 import Link from "next/link";
@@ -102,7 +104,7 @@ export function FormularioCadastro() {
     >
       <label className="block text-sm">
         <RotuloCampo texto="Nome" pendente={!nome.trim()} />
-        <input required value={nome} onChange={(evento) => setNome(evento.target.value)} className={`${campo} mt-1`} />
+        <input required placeholder={exemplos.nome} value={nome} onChange={(evento) => setNome(evento.target.value)} className={`${campo} mt-1`} />
       </label>
       <label className="block text-sm">
         <RotuloCampo texto="E-mail" pendente={!email.trim()} />
@@ -110,6 +112,7 @@ export function FormularioCadastro() {
           type="email"
           required
           autoComplete="email"
+          placeholder={exemplos.email}
           value={email}
           onChange={(evento) => setEmail(evento.target.value)}
           className={`${campo} mt-1`}
@@ -119,8 +122,11 @@ export function FormularioCadastro() {
         <RotuloCampo texto="Telefone" pendente={!telefone.trim()} />
         <input
           required
+          placeholder={exemplos.telefone}
+          inputMode="tel"
+          autoComplete="tel"
           value={telefone}
-          onChange={(evento) => setTelefone(evento.target.value)}
+          onChange={(evento) => setTelefone(mascararTelefone(evento.target.value))}
           className={`${campo} mt-1`}
         />
       </label>
@@ -129,7 +135,7 @@ export function FormularioCadastro() {
         <input
           required
           inputMode="numeric"
-          placeholder="28"
+          placeholder={exemplos.idade}
           value={idade}
           onChange={(evento) => setIdade(evento.target.value)}
           className={`${campo} mt-1`}
@@ -139,6 +145,7 @@ export function FormularioCadastro() {
         <RotuloCampo texto="Profissão" pendente={!profissao.trim()} />
         <input
           required
+          placeholder={exemplos.profissao}
           value={profissao}
           onChange={(evento) => setProfissao(evento.target.value)}
           className={`${campo} mt-1`}
@@ -149,7 +156,7 @@ export function FormularioCadastro() {
         <input
           required
           inputMode="decimal"
-          placeholder="1,70"
+          placeholder={exemplos.altura}
           value={altura}
           onChange={(evento) => setAltura(evento.target.value)}
           className={`${campo} mt-1`}
@@ -160,7 +167,7 @@ export function FormularioCadastro() {
         <input
           required
           inputMode="decimal"
-          placeholder="72,5"
+          placeholder={exemplos.peso}
           value={peso}
           onChange={(evento) => setPeso(evento.target.value)}
           className={`${campo} mt-1`}
@@ -170,6 +177,7 @@ export function FormularioCadastro() {
         <RotuloCampo texto="Objetivo" pendente={!objetivo.trim()} />
         <input
           required
+          placeholder={exemplos.objetivo}
           value={objetivo}
           onChange={(evento) => setObjetivo(evento.target.value)}
           className={`${campo} mt-1`}

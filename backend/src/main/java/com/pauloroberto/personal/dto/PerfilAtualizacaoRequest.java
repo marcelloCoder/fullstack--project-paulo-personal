@@ -7,6 +7,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
@@ -17,9 +18,11 @@ public record PerfilAtualizacaoRequest(
         String nome,
         @NotBlank(message = "Informe o e-mail.")
         @Email(message = "E-mail inválido.")
+        @Pattern(regexp = ValidacaoPadroes.EMAIL, message = "Informe um e-mail com domínio válido, ex.: nome@gmail.com.")
         @Size(max = 180, message = "O e-mail pode ter no máximo 180 caracteres.")
         String email,
         @Size(max = 20, message = "O telefone pode ter no máximo 20 caracteres.")
+        @Pattern(regexp = ValidacaoPadroes.TELEFONE_OPCIONAL, message = "Informe o telefone com DDD, ex.: (35) 99999-9999.")
         String telefone,
         @Min(value = 1, message = "A idade precisa ser de pelo menos 1 ano.")
         @Max(value = 120, message = "A idade pode ser de no máximo 120 anos.")

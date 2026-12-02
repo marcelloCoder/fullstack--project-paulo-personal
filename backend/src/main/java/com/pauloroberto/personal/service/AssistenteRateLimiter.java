@@ -1,9 +1,8 @@
 package com.pauloroberto.personal.service;
 
 import com.pauloroberto.personal.config.GeminiProperties;
-import com.pauloroberto.personal.exception.RegraNegocioException;
+import com.pauloroberto.personal.service.exception.LimiteExcedidoException;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
@@ -36,7 +35,7 @@ public class AssistenteRateLimiter {
                 fila.removeFirst();
             }
             if (fila.size() >= limite) {
-                throw new RegraNegocioException(HttpStatus.TOO_MANY_REQUESTS, mensagem);
+                throw new LimiteExcedidoException(mensagem);
             }
             fila.addLast(agora);
         }

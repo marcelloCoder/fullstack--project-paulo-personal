@@ -65,11 +65,6 @@ export function MinhaFicha() {
 
   return (
     <div className="relative">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 -top-8 h-56 bg-[radial-gradient(ellipse_at_top_right,_rgba(200,16,46,0.10),_transparent_55%),radial-gradient(ellipse_at_top_left,_rgba(27,127,78,0.08),_transparent_50%)]"
-      />
-
       <header className="relative">
         <p className="text-sm uppercase tracking-[0.16em] text-acao">Ficha ativa</p>
         <h1 className="mt-1 font-display text-4xl uppercase tracking-wide text-tinta sm:text-5xl">{ficha.titulo}</h1>
@@ -190,7 +185,7 @@ function CardExercicio({ exercicio, letra }: { exercicio: Exercicio; letra: stri
 
         <div className="min-w-0 flex-1">
           <span className="inline-flex rounded-md bg-acao/10 px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-acao">
-            Série {letra}
+            Exercício {letra}
           </span>
           <h3 className="mt-2 font-display text-xl uppercase tracking-wide text-tinta sm:text-2xl">{exercicio.nome}</h3>
           <p className="mt-1 text-sm text-muted">

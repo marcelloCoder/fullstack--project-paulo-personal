@@ -16,8 +16,10 @@ public record TreinoRequest(
         @Size(max = 1000, message = "A observação do treino pode ter no máximo 1000 caracteres.")
         String observacao,
         @NotNull(message = "Informe os dias da semana do treino.")
-        List<@NotNull @Min(value = 0, message = "Dia da semana inválido.") @Max(value = 6, message = "Dia da semana inválido.") Integer> diasSemana,
+        @Size(max = 7, message = "Um treino tem no máximo 7 dias da semana.")
+        List<@NotNull(message = "Informe o dia da semana.") @Min(value = 0, message = "Dia da semana inválido.") @Max(value = 6, message = "Dia da semana inválido.") Integer> diasSemana,
         @NotNull(message = "Informe os exercícios do treino.")
+        @Size(min = 1, max = 30, message = "Cada treino precisa ter de 1 a 30 exercícios.")
         @Valid
         List<ExercicioRequest> exercicios
 ) {
