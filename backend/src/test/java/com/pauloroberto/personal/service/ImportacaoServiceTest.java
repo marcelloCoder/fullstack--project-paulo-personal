@@ -235,6 +235,10 @@ class ImportacaoServiceTest {
                 item.alturaM(),
                 item.pesoKg(),
                 item.objetivo(),
+                item.problemasSaude(),
+                item.tempoTreino(),
+                item.lesao(),
+                item.movimentosLimitados(),
                 item.observacao(),
                 item.fichas()
         );
@@ -248,6 +252,10 @@ class ImportacaoServiceTest {
                 pedido.telefone(),
                 false,
                 pedido.objetivo(),
+                pedido.problemasSaude(),
+                pedido.tempoTreino(),
+                pedido.lesao(),
+                pedido.movimentosLimitados(),
                 pedido.observacao(),
                 pedido.idade(),
                 pedido.profissao(),

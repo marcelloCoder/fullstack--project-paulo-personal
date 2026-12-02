@@ -3,7 +3,6 @@
 import { perfil } from "@/content/perfil";
 import { ApiError, api } from "@/lib/api";
 import { rotuloDiasSemana } from "@/lib/dias-semana";
-import { botaoWhatsapp } from "@/lib/estilos";
 import { grupoMuscularDoExercicio, rotuloTreino, type GrupoMuscular } from "@/lib/fichas";
 import type { Exercicio, Ficha, Treino } from "@/lib/tipos";
 import { useEffect, useState, type ReactNode } from "react";
@@ -41,13 +40,19 @@ export function MinhaFicha() {
   }
   if (vazia) {
     return (
-      <div className="max-w-xl rounded-2xl border border-linha bg-cartao p-6 shadow-[0_12px_40px_rgba(28,28,28,0.06)]">
-        <h1 className="font-display text-3xl uppercase tracking-wide">Minha ficha</h1>
-        <p className="mt-3 leading-7 text-muted">Ainda não há ficha ativa. O início do treino pode ser combinado pelo WhatsApp.</p>
-        <a href={perfil.whatsappLink} className={`${botaoWhatsapp} mt-6`}>
-          Chamar no WhatsApp
+      <section className="mx-auto flex min-h-[58vh] max-w-2xl flex-col items-center justify-center px-4 py-16 text-center">
+        <p className="font-display text-sm uppercase tracking-[0.22em] text-acao">Minha ficha</p>
+        <h1 className="mt-4 font-display text-4xl uppercase leading-none tracking-wide text-tinta sm:text-6xl">
+          Sua ficha está a caminho
+        </h1>
+        <p className="mt-6 max-w-xl text-lg leading-8 text-tinta">
+          O personal está montando o seu treino. Assim que a ficha ficar pronta, ela aparece nesta página.
+        </p>
+        <p className="mt-3 max-w-lg leading-7 text-muted">Aguarde. O Paulo usa os dados do seu cadastro para preparar a ficha.</p>
+        <a href={perfil.whatsappLink} className="mt-8 text-sm text-acao hover:underline">
+          Falar com o Paulo no WhatsApp
         </a>
-      </div>
+      </section>
     );
   }
   if (!ficha) {

@@ -1,6 +1,7 @@
 "use client";
 
 import { AssistenteAdmin } from "@/components/assistente-admin";
+import { CamposAnamnese } from "@/components/campos-anamnese";
 import { CampoSenha } from "@/components/campo-senha";
 import { EditorFicha } from "@/components/editor-ficha";
 import { ImportarRegistros } from "@/components/importar-registros";
@@ -20,7 +21,7 @@ import {
 import type { Aluno, AlunoRascunho, Ficha, FichaRascunho } from "@/lib/tipos";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useState, type FormEvent } from "react";
 
 type OrdemAlfabetica = "az" | "za";
 
@@ -47,6 +48,10 @@ const alunoVazio = {
   peso: "",
   senha: "",
   objetivo: "",
+  problemasSaude: "",
+  tempoTreino: "",
+  lesao: "",
+  movimentosLimitados: "",
   observacao: "",
 };
 
@@ -59,8 +64,20 @@ export function ListaAlunos() {
   const [cadastrando, setCadastrando] = useState(false);
   const [salvando, setSalvando] = useState(false);
   const [formulario, setFormulario] = useState(alunoVazio);
+  const [confirmacaoSenha, setConfirmacaoSenha] = useState("");
   const [alternandoId, setAlternandoId] = useState<number | null>(null);
   const [versao, setVersao] = useState(0);
+
+  // A página fica oculta ao sair. Sem este fechamento, o cadastro reaparece aberto na volta.
+  useLayoutEffect(() => {
+    return () => {
+      setCadastrando(false);
+      setFormulario(alunoVazio);
+      setConfirmacaoSenha("");
+      setSalvando(false);
+      setErro("");
+    };
+  }, []);
 
   useEffect(() => {
     const controle = setTimeout(() => {
@@ -127,9 +144,17 @@ export function ListaAlunos() {
     if (
       !formulario.telefone.trim() ||
       !formulario.profissao.trim() ||
-      !formulario.objetivo.trim()
+      !formulario.objetivo.trim() ||
+      !formulario.problemasSaude.trim() ||
+      !formulario.tempoTreino.trim() ||
+      !formulario.lesao.trim() ||
+      !formulario.movimentosLimitados.trim()
     ) {
-      setErro("Preencha telefone, profissão e objetivo.");
+      setErro("Preencha telefone, profissão, objetivo e os dados de saúde.");
+      return;
+    }
+    if (formulario.senha !== confirmacaoSenha) {
+      setErro("As senhas não conferem.");
       return;
     }
     setSalvando(true);
@@ -146,6 +171,10 @@ export function ListaAlunos() {
           alturaM,
           pesoKg,
           objetivo: formulario.objetivo,
+          problemasSaude: formulario.problemasSaude,
+          tempoTreino: formulario.tempoTreino,
+          lesao: formulario.lesao,
+          movimentosLimitados: formulario.movimentosLimitados,
           observacao: formulario.observacao,
         }),
       });
@@ -167,8 +196,13 @@ export function ListaAlunos() {
       peso: rascunho.pesoKg != null ? pesoParaTexto(rascunho.pesoKg) : "",
       senha: rascunho.senha ?? "",
       objetivo: rascunho.objetivo ?? "",
+      problemasSaude: rascunho.problemasSaude ?? "",
+      tempoTreino: rascunho.tempoTreino ?? "",
+      lesao: rascunho.lesao ?? "",
+      movimentosLimitados: rascunho.movimentosLimitados ?? "",
       observacao: rascunho.observacao ?? "",
     });
+    setConfirmacaoSenha(rascunho.senha ?? "");
     setCadastrando(true);
     setErro(
       rascunho.senha
@@ -240,13 +274,26 @@ export function ListaAlunos() {
             minimo={8}
             autoComplete="new-password"
           />
+          <CampoSenha
+            rotulo="Confirmar senha"
+            valor={confirmacaoSenha}
+            aoMudar={setConfirmacaoSenha}
+            obrigatorio
+            minimo={8}
+            autoComplete="new-password"
+          />
           <Campo
             rotulo="Objetivo"
             valor={formulario.objetivo}
             aoMudar={(objetivo) => setFormulario({ ...formulario, objetivo })}
             obrigatorio
           />
-          <label className="text-sm">
+          <CamposAnamnese
+            colunaDupla
+            valores={formulario}
+            aoMudar={(nome, valor) => setFormulario({ ...formulario, [nome]: valor })}
+          />
+          <label className="text-sm sm:col-span-2">
             Observação
             <textarea
               value={formulario.observacao}
@@ -575,8 +622,16 @@ export function AlunoAdmin({ id }: { id: string }) {
       setSalvando(false);
       return;
     }
-    if (!(aluno.telefone ?? "").trim() || !profissao.trim() || !(aluno.objetivo ?? "").trim()) {
-      setErro("Preencha telefone, profissão e objetivo.");
+    if (
+      !(aluno.telefone ?? "").trim() ||
+      !profissao.trim() ||
+      !(aluno.objetivo ?? "").trim() ||
+      !(aluno.problemasSaude ?? "").trim() ||
+      !(aluno.tempoTreino ?? "").trim() ||
+      !(aluno.lesao ?? "").trim() ||
+      !(aluno.movimentosLimitados ?? "").trim()
+    ) {
+      setErro("Preencha telefone, profissão, objetivo e os dados de saúde.");
       setSalvando(false);
       return;
     }
@@ -593,6 +648,10 @@ export function AlunoAdmin({ id }: { id: string }) {
           pesoKg,
           ativo: aluno.ativo,
           objetivo: aluno.objetivo ?? "",
+          problemasSaude: aluno.problemasSaude ?? "",
+          tempoTreino: aluno.tempoTreino ?? "",
+          lesao: aluno.lesao ?? "",
+          movimentosLimitados: aluno.movimentosLimitados ?? "",
           observacao: aluno.observacao ?? "",
         }),
       });
@@ -629,6 +688,10 @@ export function AlunoAdmin({ id }: { id: string }) {
           alturaM: textoParaAltura(altura),
           pesoKg: textoParaPeso(peso),
           objetivo: aluno.objetivo,
+          problemasSaude: aluno.problemasSaude,
+          tempoTreino: aluno.tempoTreino,
+          lesao: aluno.lesao,
+          movimentosLimitados: aluno.movimentosLimitados,
         }) && (
           <p className="text-sm text-acao sm:col-span-2">
             Há dados pendentes. Campos com * ainda precisam ser preenchidos.
@@ -713,6 +776,16 @@ export function AlunoAdmin({ id }: { id: string }) {
             className={`${campo} mt-1`}
           />
         </label>
+        <CamposAnamnese
+          colunaDupla
+          valores={{
+            problemasSaude: aluno.problemasSaude ?? "",
+            tempoTreino: aluno.tempoTreino ?? "",
+            lesao: aluno.lesao ?? "",
+            movimentosLimitados: aluno.movimentosLimitados ?? "",
+          }}
+          aoMudar={(nome, valor) => setAluno({ ...aluno, [nome]: valor })}
+        />
         <label className="text-sm sm:col-span-2">
           Observação
           <textarea

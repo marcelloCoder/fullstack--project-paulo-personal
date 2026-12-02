@@ -35,6 +35,14 @@ public record PerfilAtualizacaoRequest(
         @Digits(integer = 3, fraction = 1, message = "Informe o peso em kg com no máximo uma casa decimal.")
         BigDecimal pesoKg,
         @Size(max = 200, message = "O objetivo pode ter no máximo 200 caracteres.")
-        String objetivo
+        String objetivo,
+        @Size(max = 500, message = "Os problemas de saúde podem ter no máximo 500 caracteres.")
+        String problemasSaude,
+        @Size(max = 120, message = "O tempo de treino pode ter no máximo 120 caracteres.")
+        String tempoTreino,
+        @Size(max = 500, message = "A lesão pode ter no máximo 500 caracteres.")
+        String lesao,
+        @Size(max = 500, message = "Os movimentos limitados podem ter no máximo 500 caracteres.")
+        String movimentosLimitados
 ) {
 }

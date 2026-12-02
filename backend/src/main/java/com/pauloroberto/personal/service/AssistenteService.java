@@ -141,6 +141,10 @@ public class AssistenteService {
             sb.append("- Altura (m): ").append(aluno.alturaM() == null ? "-" : aluno.alturaM()).append('\n');
             sb.append("- Peso (kg): ").append(aluno.pesoKg() == null ? "-" : aluno.pesoKg()).append('\n');
             sb.append("- Objetivo: ").append(nulo(aluno.objetivo())).append('\n');
+            sb.append("- Problemas de saúde: ").append(nulo(aluno.problemasSaude())).append('\n');
+            sb.append("- Há quanto tempo treina: ").append(nulo(aluno.tempoTreino())).append('\n');
+            sb.append("- Lesão: ").append(nulo(aluno.lesao())).append('\n');
+            sb.append("- Movimentos limitados: ").append(nulo(aluno.movimentosLimitados())).append('\n');
             sb.append("- Observação: ").append(nulo(aluno.observacao())).append('\n');
             sb.append("- Ativo: ").append(aluno.ativo()).append('\n');
             sb.append("- Fichas (").append(fichas.size()).append("):\n");
@@ -196,6 +200,10 @@ public class AssistenteService {
                   "alturaM": número 0.50–2.50 com até 2 casas,
                   "pesoKg": número 1.0–500.0 com até 1 casa,
                   "objetivo": string até 200,
+                  "problemasSaude": string até 500,
+                  "tempoTreino": string até 120,
+                  "lesao": string até 500,
+                  "movimentosLimitados": string até 500,
                   "observacao": string até 2000
                 }
 
@@ -352,9 +360,14 @@ public class AssistenteService {
         BigDecimal altura = decimal(no.path("alturaM"), new BigDecimal("0.50"), new BigDecimal("2.50"), 2, null);
         BigDecimal peso = decimal(no.path("pesoKg"), BigDecimal.ONE, new BigDecimal("500.0"), 1, null);
         String objetivo = limitar(texto(no.path("objetivo"), ""), 200);
+        String problemasSaude = limitar(texto(no.path("problemasSaude"), ""), 500);
+        String tempoTreino = limitar(texto(no.path("tempoTreino"), ""), 120);
+        String lesao = limitar(texto(no.path("lesao"), ""), 500);
+        String movimentosLimitados = limitar(texto(no.path("movimentosLimitados"), ""), 500);
         String observacao = limitar(texto(no.path("observacao"), ""), 2000);
         return new RascunhoAlunoResponse(
-                nome, email, telefone, senha, idade, profissao, altura, peso, objetivo, observacao
+                nome, email, telefone, senha, idade, profissao, altura, peso, objetivo,
+                problemasSaude, tempoTreino, lesao, movimentosLimitados, observacao
         );
     }
 

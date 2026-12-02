@@ -1,5 +1,6 @@
 "use client";
 
+import { CamposAnamnese } from "@/components/campos-anamnese";
 import { CampoSenha } from "@/components/campo-senha";
 import { RotuloCampo } from "@/components/rotulo-campo";
 import { useAuth } from "@/components/provedor-auth";
@@ -22,7 +23,12 @@ export function FormularioCadastro() {
   const [altura, setAltura] = useState("");
   const [peso, setPeso] = useState("");
   const [objetivo, setObjetivo] = useState("");
+  const [problemasSaude, setProblemasSaude] = useState("");
+  const [tempoTreino, setTempoTreino] = useState("");
+  const [lesao, setLesao] = useState("");
+  const [movimentosLimitados, setMovimentosLimitados] = useState("");
   const [senha, setSenha] = useState("");
+  const [confirmacaoSenha, setConfirmacaoSenha] = useState("");
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
 
@@ -44,8 +50,20 @@ export function FormularioCadastro() {
       setErro("Informe o peso em kg, por exemplo 72,5.");
       return;
     }
-    if (!telefone.trim() || !profissao.trim() || !objetivo.trim()) {
-      setErro("Preencha telefone, profissão e objetivo.");
+    if (
+      !telefone.trim() ||
+      !profissao.trim() ||
+      !objetivo.trim() ||
+      !problemasSaude.trim() ||
+      !tempoTreino.trim() ||
+      !lesao.trim() ||
+      !movimentosLimitados.trim()
+    ) {
+      setErro("Preencha telefone, profissão, objetivo e os dados de saúde.");
+      return;
+    }
+    if (senha !== confirmacaoSenha) {
+      setErro("As senhas não conferem.");
       return;
     }
     setEnviando(true);
@@ -62,6 +80,10 @@ export function FormularioCadastro() {
           alturaM,
           pesoKg,
           objetivo,
+          problemasSaude,
+          tempoTreino,
+          lesao,
+          movimentosLimitados,
         }),
       });
       definirUsuario(usuario);
@@ -153,7 +175,24 @@ export function FormularioCadastro() {
           className={`${campo} mt-1`}
         />
       </label>
+      <CamposAnamnese
+        valores={{ problemasSaude, tempoTreino, lesao, movimentosLimitados }}
+        aoMudar={(nome, valor) => {
+          if (nome === "problemasSaude") setProblemasSaude(valor);
+          if (nome === "tempoTreino") setTempoTreino(valor);
+          if (nome === "lesao") setLesao(valor);
+          if (nome === "movimentosLimitados") setMovimentosLimitados(valor);
+        }}
+      />
       <CampoSenha rotulo="Senha" valor={senha} aoMudar={setSenha} obrigatorio minimo={8} autoComplete="new-password" />
+      <CampoSenha
+        rotulo="Confirmar senha"
+        valor={confirmacaoSenha}
+        aoMudar={setConfirmacaoSenha}
+        obrigatorio
+        minimo={8}
+        autoComplete="new-password"
+      />
       <p className="text-sm text-muted">Mínimo de 8 caracteres. Campos com * precisam ser preenchidos.</p>
       {erro && <p className="text-sm text-acao">{erro}</p>}
       <button type="submit" disabled={enviando} className={`${botaoAcao} w-full`}>

@@ -30,7 +30,7 @@ GEMINI_MODEL=gemini-3.5-flash-lite
 
 `JWT_SEGREDO` precisa ter pelo menos 32 caracteres. `ADMIN_EMAIL` e `ADMIN_PASSWORD` criam a conta do Paulo na primeira subida. Se o e-mail já existir, a senha não é trocada.
 
-`GEMINI_API_KEY` ativa o assistente de IA no painel admin (cadastro de alunos e sugestão de fichas). Crie a chave gratuita em [Google AI Studio](https://aistudio.google.com/apikey). Sem essa variável, o chat responde que o assistente está indisponível. `GEMINI_MODEL` pode ficar em `gemini-3.5-flash-lite` (tier gratuito).
+`GEMINI_API_KEY` ativa o assistente de IA no painel admin (cadastro de alunos e sugestão de fichas). Crie a chave gratuita em [Google AI Studio](https://aistudio.google.com/apikey) e grave no `.env` da raiz. Os perfis `test`, `dev` e `prod` leem esse arquivo ao subir, de qualquer pasta do projeto. Se a variável já existir no sistema e tiver valor, ela prevalece — é assim que a produção recebe a chave sem o arquivo. Uma variável vazia no terminal não apaga a chave do arquivo. Sem chave nenhuma, o chat responde que o assistente está indisponível. `GEMINI_MODEL` pode ficar em `gemini-3.5-flash-lite` (tier gratuito). O `mvn test` deixa a chave em branco de propósito e não chama o Gemini.
 
 No PowerShell, na raiz do projeto:
 

@@ -64,7 +64,11 @@ class AuthServiceTest {
                         "Professora",
                         new BigDecimal("1.65"),
                         new BigDecimal("72.5"),
-                        "Ganho de massa"
+                        "Ganho de massa",
+                        "Nenhum",
+                        "1 ano",
+                        "Nenhuma",
+                        "Nenhum"
                 )
         );
 
@@ -95,7 +99,11 @@ class AuthServiceTest {
                         "Professora",
                         new BigDecimal("1.65"),
                         new BigDecimal("72.5"),
-                        "Ganho de massa"
+                        "Ganho de massa",
+                        "Nenhum",
+                        "1 ano",
+                        "Nenhuma",
+                        "Nenhum"
                 )
         )).isInstanceOf(RegraNegocioException.class);
     }
@@ -112,14 +120,16 @@ class AuthServiceTest {
     }
 
     @Test
-    void recusaAlunoDesativado() {
+    void alunoSemFichaConsegueEntrar() {
         Usuario usuario = alunoAtivo();
         usuario.setAtivo(false);
         when(usuarioRepository.findByEmailIgnoreCase("ana@test.local")).thenReturn(Optional.of(usuario));
+        when(passwordEncoder.matches("senha1234", "hash")).thenReturn(true);
 
-        assertThatThrownBy(() -> authService.autenticar(new LoginRequest("ana@test.local", "senha1234")))
-                .isInstanceOf(CredenciaisInvalidasException.class)
-                .hasMessage("Sua conta está desativada. Fale com o Paulo.");
+        UsuarioResponse resposta = authService.autenticar(new LoginRequest("ana@test.local", "senha1234"));
+
+        assertThat(resposta.email()).isEqualTo("ana@test.local");
+        assertThat(resposta.ativo()).isFalse();
     }
 
     @Test
@@ -138,13 +148,21 @@ class AuthServiceTest {
                         "Advogada",
                         new BigDecimal("1.66"),
                         new BigDecimal("68"),
-                        "Ganhar força"
+                        "Ganhar força",
+                        "Asma",
+                        "6 meses",
+                        "Joelho",
+                        "Não agacha fundo"
                 )
         );
 
         assertThat(resposta.nome()).isEqualTo("Ana Souza");
         assertThat(resposta.telefone()).isEqualTo("35988887777");
         assertThat(resposta.objetivo()).isEqualTo("Ganhar força");
+        assertThat(resposta.problemasSaude()).isEqualTo("Asma");
+        assertThat(resposta.tempoTreino()).isEqualTo("6 meses");
+        assertThat(resposta.lesao()).isEqualTo("Joelho");
+        assertThat(resposta.movimentosLimitados()).isEqualTo("Não agacha fundo");
         assertThat(resposta.idade()).isEqualTo(29);
         assertThat(resposta.profissao()).isEqualTo("Advogada");
         assertThat(resposta.alturaM()).isEqualByComparingTo("1.66");
@@ -162,7 +180,7 @@ class AuthServiceTest {
 
         assertThatThrownBy(() -> authService.atualizarPerfil(
                 1L,
-                new PerfilAtualizacaoRequest("Ana", "paulo@personal.local", null, null, null, null, null, null)
+                new PerfilAtualizacaoRequest("Ana", "paulo@personal.local", null, null, null, null, null, null, null, null, null, null)
         )).isInstanceOf(RegraNegocioException.class);
     }
 
@@ -184,11 +202,19 @@ class AuthServiceTest {
                         "Personal",
                         new BigDecimal("1.80"),
                         new BigDecimal("80"),
-                        "Ignorar"
+                        "Ignorar",
+                        "Ignorar saúde",
+                        "Ignorar tempo",
+                        "Ignorar lesão",
+                        "Ignorar movimentos"
                 )
         );
 
         assertThat(admin.getObjetivo()).isNull();
+        assertThat(admin.getProblemasSaude()).isNull();
+        assertThat(admin.getTempoTreino()).isNull();
+        assertThat(admin.getLesao()).isNull();
+        assertThat(admin.getMovimentosLimitados()).isNull();
         assertThat(admin.getIdade()).isNull();
         assertThat(admin.getProfissao()).isNull();
         assertThat(admin.getAlturaM()).isNull();

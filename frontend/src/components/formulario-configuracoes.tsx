@@ -1,5 +1,6 @@
 "use client";
 
+import { CamposAnamnese } from "@/components/campos-anamnese";
 import { CampoSenha } from "@/components/campo-senha";
 import { RotuloCampo } from "@/components/rotulo-campo";
 import { useAuth } from "@/components/provedor-auth";
@@ -29,6 +30,10 @@ export function FormularioConfiguracoes() {
   const [altura, setAltura] = useState("");
   const [peso, setPeso] = useState("");
   const [objetivo, setObjetivo] = useState("");
+  const [problemasSaude, setProblemasSaude] = useState("");
+  const [tempoTreino, setTempoTreino] = useState("");
+  const [lesao, setLesao] = useState("");
+  const [movimentosLimitados, setMovimentosLimitados] = useState("");
   const [senhaAtual, setSenhaAtual] = useState("");
   const [senhaNova, setSenhaNova] = useState("");
   const [erroPerfil, setErroPerfil] = useState("");
@@ -55,6 +60,10 @@ export function FormularioConfiguracoes() {
     setAltura(alturaParaTexto(usuario.alturaM));
     setPeso(usuario.pesoKg == null ? "" : String(usuario.pesoKg).replace(".", ","));
     setObjetivo(usuario.objetivo ?? "");
+    setProblemasSaude(usuario.problemasSaude ?? "");
+    setTempoTreino(usuario.tempoTreino ?? "");
+    setLesao(usuario.lesao ?? "");
+    setMovimentosLimitados(usuario.movimentosLimitados ?? "");
   }, [usuario]);
 
   if (!pronto || !usuario) {
@@ -83,8 +92,16 @@ export function FormularioConfiguracoes() {
         setErroPerfil("Informe o peso em kg, por exemplo 72,5.");
         return;
       }
-      if (!telefone.trim() || !profissao.trim() || !objetivo.trim()) {
-        setErroPerfil("Preencha telefone, profissão e objetivo.");
+      if (
+        !telefone.trim() ||
+        !profissao.trim() ||
+        !objetivo.trim() ||
+        !problemasSaude.trim() ||
+        !tempoTreino.trim() ||
+        !lesao.trim() ||
+        !movimentosLimitados.trim()
+      ) {
+        setErroPerfil("Preencha telefone, profissão, objetivo e os dados de saúde.");
         return;
       }
     }
@@ -101,6 +118,10 @@ export function FormularioConfiguracoes() {
           alturaM: admin ? null : alturaM,
           pesoKg: admin ? null : pesoKg,
           objetivo: admin ? null : objetivo,
+          problemasSaude: admin ? null : problemasSaude,
+          tempoTreino: admin ? null : tempoTreino,
+          lesao: admin ? null : lesao,
+          movimentosLimitados: admin ? null : movimentosLimitados,
         }),
       });
       definirUsuario(atualizado);
@@ -152,6 +173,10 @@ export function FormularioConfiguracoes() {
             alturaM: textoParaAltura(altura),
             pesoKg: textoParaPeso(peso),
             objetivo,
+            problemasSaude,
+            tempoTreino,
+            lesao,
+            movimentosLimitados,
           }) && (
             <p className="text-sm text-acao">Há dados pendentes. Campos com * ainda precisam ser preenchidos.</p>
           )}
@@ -210,6 +235,15 @@ export function FormularioConfiguracoes() {
                 className={`${campo} mt-1 min-h-24`}
               />
             </label>
+            <CamposAnamnese
+              valores={{ problemasSaude, tempoTreino, lesao, movimentosLimitados }}
+              aoMudar={(nome, valor) => {
+                if (nome === "problemasSaude") setProblemasSaude(valor);
+                if (nome === "tempoTreino") setTempoTreino(valor);
+                if (nome === "lesao") setLesao(valor);
+                if (nome === "movimentosLimitados") setMovimentosLimitados(valor);
+              }}
+            />
           </>
         )}
         {erroPerfil && <p className="text-sm text-acao">{erroPerfil}</p>}

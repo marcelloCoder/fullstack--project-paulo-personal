@@ -66,6 +66,10 @@ class AlunoServiceTest {
                 new BigDecimal("1.68"),
                 new BigDecimal("65.5"),
                 "Condicionamento",
+                "Nenhum",
+                "2 anos",
+                "Nenhuma",
+                "Nenhum",
                 null
         ));
 
@@ -131,6 +135,10 @@ class AlunoServiceTest {
                 new BigDecimal("1.65"),
                 new BigDecimal("72.5"),
                 "Ganho de massa",
+                "Nenhum",
+                "1 ano",
+                "Nenhuma",
+                "Nenhum",
                 null
         ))).isInstanceOf(RegraNegocioException.class);
     }

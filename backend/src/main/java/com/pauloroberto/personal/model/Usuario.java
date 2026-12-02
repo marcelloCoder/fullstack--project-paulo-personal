@@ -61,6 +61,18 @@ public class Usuario {
     @Column(length = 200)
     private String objetivo;
 
+    @Column(name = "problemas_saude", length = 500)
+    private String problemasSaude;
+
+    @Column(name = "tempo_treino", length = 120)
+    private String tempoTreino;
+
+    @Column(length = 500)
+    private String lesao;
+
+    @Column(name = "movimentos_limitados", length = 500)
+    private String movimentosLimitados;
+
     @Column(length = 2000)
     private String observacao;
 

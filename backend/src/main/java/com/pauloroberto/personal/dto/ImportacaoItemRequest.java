@@ -12,6 +12,10 @@ public record ImportacaoItemRequest(
         BigDecimal alturaM,
         BigDecimal pesoKg,
         String objetivo,
+        String problemasSaude,
+        String tempoTreino,
+        String lesao,
+        String movimentosLimitados,
         String observacao,
         List<FichaRequest> fichas
 ) {

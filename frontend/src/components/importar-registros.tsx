@@ -40,6 +40,10 @@ type ItemImportacao = {
   alturaM: number | null;
   pesoKg: number | null;
   objetivo: string | null;
+  problemasSaude: string | null;
+  tempoTreino: string | null;
+  lesao: string | null;
+  movimentosLimitados: string | null;
   observacao: string | null;
   fichas: FichaImportada[];
 };
@@ -140,6 +144,10 @@ export function ImportarRegistros({
             alturaM: item.alturaM,
             pesoKg: item.pesoKg,
             objetivo: item.objetivo,
+            problemasSaude: item.problemasSaude,
+            tempoTreino: item.tempoTreino,
+            lesao: item.lesao,
+            movimentosLimitados: item.movimentosLimitados,
             observacao: item.observacao,
             fichas: item.fichas,
           })),

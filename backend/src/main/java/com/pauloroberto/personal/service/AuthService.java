@@ -51,6 +51,10 @@ public class AuthService {
         usuario.setAlturaM(Medidas.normalizarAltura(request.alturaM()));
         usuario.setPesoKg(Medidas.normalizarPeso(request.pesoKg()));
         usuario.setObjetivo(Textos.limpar(request.objetivo()));
+        usuario.setProblemasSaude(Textos.limpar(request.problemasSaude()));
+        usuario.setTempoTreino(Textos.limpar(request.tempoTreino()));
+        usuario.setLesao(Textos.limpar(request.lesao()));
+        usuario.setMovimentosLimitados(Textos.limpar(request.movimentosLimitados()));
         usuario.setPapel(Papel.ALUNO);
         usuario.setAtivo(false);
         Usuario salvo = usuarioRepository.save(usuario);
@@ -63,9 +67,6 @@ public class AuthService {
         String email = request.email().trim().toLowerCase(Locale.ROOT);
         Usuario usuario = usuarioRepository.findByEmailIgnoreCase(email)
                 .orElseThrow(() -> new CredenciaisInvalidasException("E-mail ou senha inválidos."));
-        if (!usuario.isAtivo()) {
-            throw new CredenciaisInvalidasException("Sua conta está desativada. Fale com o Paulo.");
-        }
         if (!passwordEncoder.matches(request.senha(), usuario.getSenhaHash())) {
             throw new CredenciaisInvalidasException("E-mail ou senha inválidos.");
         }
@@ -88,6 +89,10 @@ public class AuthService {
             exigirDadosDoAluno(request);
             usuario.setTelefone(Textos.limpar(request.telefone()));
             usuario.setObjetivo(Textos.limpar(request.objetivo()));
+            usuario.setProblemasSaude(Textos.limpar(request.problemasSaude()));
+            usuario.setTempoTreino(Textos.limpar(request.tempoTreino()));
+            usuario.setLesao(Textos.limpar(request.lesao()));
+            usuario.setMovimentosLimitados(Textos.limpar(request.movimentosLimitados()));
             usuario.setIdade(request.idade());
             usuario.setProfissao(Textos.limpar(request.profissao()));
             usuario.setAlturaM(Medidas.normalizarAltura(request.alturaM()));
@@ -127,6 +132,18 @@ public class AuthService {
         }
         if (Textos.limpar(request.objetivo()) == null) {
             throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "Informe o objetivo.");
+        }
+        if (Textos.limpar(request.problemasSaude()) == null) {
+            throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "Informe os problemas de saúde.");
+        }
+        if (Textos.limpar(request.tempoTreino()) == null) {
+            throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "Informe há quanto tempo treina.");
+        }
+        if (Textos.limpar(request.lesao()) == null) {
+            throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "Informe a lesão.");
+        }
+        if (Textos.limpar(request.movimentosLimitados()) == null) {
+            throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "Informe os movimentos limitados.");
         }
     }
 

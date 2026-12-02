@@ -57,6 +57,10 @@ public class AlunoService {
         aluno.setAlturaM(Medidas.normalizarAltura(request.alturaM()));
         aluno.setPesoKg(Medidas.normalizarPeso(request.pesoKg()));
         aluno.setObjetivo(Textos.limpar(request.objetivo()));
+        aluno.setProblemasSaude(Textos.limpar(request.problemasSaude()));
+        aluno.setTempoTreino(Textos.limpar(request.tempoTreino()));
+        aluno.setLesao(Textos.limpar(request.lesao()));
+        aluno.setMovimentosLimitados(Textos.limpar(request.movimentosLimitados()));
         aluno.setObservacao(Textos.limpar(request.observacao()));
         aluno.setPapel(Papel.ALUNO);
         aluno.setAtivo(false);
@@ -95,6 +99,10 @@ public class AlunoService {
         aluno.setAlturaM(Medidas.normalizarAltura(request.alturaM()));
         aluno.setPesoKg(Medidas.normalizarPeso(request.pesoKg()));
         aluno.setObjetivo(Textos.limpar(request.objetivo()));
+        aluno.setProblemasSaude(Textos.limpar(request.problemasSaude()));
+        aluno.setTempoTreino(Textos.limpar(request.tempoTreino()));
+        aluno.setLesao(Textos.limpar(request.lesao()));
+        aluno.setMovimentosLimitados(Textos.limpar(request.movimentosLimitados()));
         aluno.setObservacao(Textos.limpar(request.observacao()));
         sincronizarAtivoPorFichas(aluno);
         logger.info("Aluno atualizado: {}", aluno.getId());

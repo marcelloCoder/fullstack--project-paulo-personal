@@ -142,6 +142,10 @@ public class ImportacaoAvaliador {
                 aluno.getAlturaM(),
                 aluno.getPesoKg(),
                 aluno.getObjetivo(),
+                aluno.getProblemasSaude(),
+                aluno.getTempoTreino(),
+                aluno.getLesao(),
+                aluno.getMovimentosLimitados(),
                 aluno.getObservacao(),
                 fichas
         );
@@ -161,6 +165,10 @@ public class ImportacaoAvaliador {
                 item.alturaM(),
                 item.pesoKg(),
                 item.objetivo(),
+                item.problemasSaude(),
+                item.tempoTreino(),
+                item.lesao(),
+                item.movimentosLimitados(),
                 item.observacao(),
                 item.fichas()
         );
@@ -177,6 +185,10 @@ public class ImportacaoAvaliador {
                 item.alturaM(),
                 item.pesoKg(),
                 item.objetivo(),
+                item.problemasSaude(),
+                item.tempoTreino(),
+                item.lesao(),
+                item.movimentosLimitados(),
                 item.observacao()
         );
         return validator.validate(pedido).stream().map(ConstraintViolation::getMessage).toList();
@@ -249,6 +261,10 @@ public class ImportacaoAvaliador {
                 Medidas.normalizarAltura(item.alturaM()),
                 Medidas.normalizarPeso(item.pesoKg()),
                 Textos.limpar(item.objetivo()),
+                Textos.limpar(item.problemasSaude()),
+                Textos.limpar(item.tempoTreino()),
+                Textos.limpar(item.lesao()),
+                Textos.limpar(item.movimentosLimitados()),
                 Textos.limpar(item.observacao()),
                 List.copyOf(fichas)
         );

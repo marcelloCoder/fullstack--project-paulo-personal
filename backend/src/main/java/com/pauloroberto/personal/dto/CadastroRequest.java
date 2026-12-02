@@ -45,6 +45,18 @@ public record CadastroRequest(
         BigDecimal pesoKg,
         @NotBlank(message = "Informe o objetivo.")
         @Size(max = 200, message = "O objetivo pode ter no máximo 200 caracteres.")
-        String objetivo
+        String objetivo,
+        @NotBlank(message = "Informe os problemas de saúde.")
+        @Size(max = 500, message = "Os problemas de saúde podem ter no máximo 500 caracteres.")
+        String problemasSaude,
+        @NotBlank(message = "Informe há quanto tempo treina.")
+        @Size(max = 120, message = "O tempo de treino pode ter no máximo 120 caracteres.")
+        String tempoTreino,
+        @NotBlank(message = "Informe a lesão.")
+        @Size(max = 500, message = "A lesão pode ter no máximo 500 caracteres.")
+        String lesao,
+        @NotBlank(message = "Informe os movimentos limitados.")
+        @Size(max = 500, message = "Os movimentos limitados podem ter no máximo 500 caracteres.")
+        String movimentosLimitados
 ) {
 }

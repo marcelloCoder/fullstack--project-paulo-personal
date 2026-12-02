@@ -41,6 +41,10 @@ public class ImportacaoGravacao {
                 item.alturaM(),
                 item.pesoKg(),
                 item.objetivo(),
+                item.problemasSaude(),
+                item.tempoTreino(),
+                item.lesao(),
+                item.movimentosLimitados(),
                 item.observacao()
         ));
         int fichas = gravarFichasDoAluno(aluno.id(), item.fichas());

@@ -7,6 +7,10 @@ export type Usuario = {
   telefone: string | null;
   papel: Papel;
   objetivo: string | null;
+  problemasSaude: string | null;
+  tempoTreino: string | null;
+  lesao: string | null;
+  movimentosLimitados: string | null;
   observacao: string | null;
   ativo: boolean;
   idade: number | null;
@@ -23,6 +27,10 @@ export type Aluno = {
   telefone: string | null;
   ativo: boolean;
   objetivo: string | null;
+  problemasSaude: string | null;
+  tempoTreino: string | null;
+  lesao: string | null;
+  movimentosLimitados: string | null;
   observacao: string | null;
   idade: number | null;
   profissao: string | null;
@@ -96,6 +104,10 @@ export type AlunoRascunho = {
   alturaM: number | null;
   pesoKg: number | null;
   objetivo: string;
+  problemasSaude: string;
+  tempoTreino: string;
+  lesao: string;
+  movimentosLimitados: string;
   observacao: string;
 };
 

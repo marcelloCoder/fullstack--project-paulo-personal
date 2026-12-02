@@ -46,6 +46,14 @@ public record AlunoCadastroRequest(
         @NotBlank(message = "Informe o objetivo.")
         @Size(max = 200, message = "O objetivo pode ter no máximo 200 caracteres.")
         String objetivo,
+        @Size(max = 500, message = "Os problemas de saúde podem ter no máximo 500 caracteres.")
+        String problemasSaude,
+        @Size(max = 120, message = "O tempo de treino pode ter no máximo 120 caracteres.")
+        String tempoTreino,
+        @Size(max = 500, message = "A lesão pode ter no máximo 500 caracteres.")
+        String lesao,
+        @Size(max = 500, message = "Os movimentos limitados podem ter no máximo 500 caracteres.")
+        String movimentosLimitados,
         @Size(max = 2000, message = "A observação pode ter no máximo 2000 caracteres.")
         String observacao
 ) {

@@ -12,6 +12,10 @@ public record RascunhoAlunoResponse(
         BigDecimal alturaM,
         BigDecimal pesoKg,
         String objetivo,
+        String problemasSaude,
+        String tempoTreino,
+        String lesao,
+        String movimentosLimitados,
         String observacao
 ) {
 }

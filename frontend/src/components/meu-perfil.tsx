@@ -102,6 +102,30 @@ export function MeuPerfil() {
             pendente={!usuario.objetivo}
           />
         )}
+        {!admin && (
+          <Item
+            rotulo="Problemas de saúde"
+            valor={usuario.problemasSaude || "Não informado"}
+            pendente={!usuario.problemasSaude}
+          />
+        )}
+        {!admin && (
+          <Item
+            rotulo="Há quanto tempo treina"
+            valor={usuario.tempoTreino || "Não informado"}
+            pendente={!usuario.tempoTreino}
+          />
+        )}
+        {!admin && (
+          <Item rotulo="Lesão" valor={usuario.lesao || "Não informado"} pendente={!usuario.lesao} />
+        )}
+        {!admin && (
+          <Item
+            rotulo="Movimentos limitados"
+            valor={usuario.movimentosLimitados || "Não informado"}
+            pendente={!usuario.movimentosLimitados}
+          />
+        )}
         {!admin && usuario.observacao && <Item rotulo="Observação" valor={usuario.observacao} />}
         {!admin && <Item rotulo="Ficha ativa" valor={ficha || (semFicha ? "Nenhuma ficha ativa ainda" : "Carregando...")} />}
       </dl>

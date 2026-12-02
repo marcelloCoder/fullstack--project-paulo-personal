@@ -56,7 +56,7 @@ public class JwtFiltro extends OncePerRequestFilter {
         try {
             Long usuarioId = jwtService.lerUsuarioId(token);
             Usuario usuario = usuarioRepository.findById(usuarioId).orElse(null);
-            if (usuario == null || !usuario.isAtivo()) {
+            if (usuario == null) {
                 return;
             }
             var autenticacao = new UsernamePasswordAuthenticationToken(

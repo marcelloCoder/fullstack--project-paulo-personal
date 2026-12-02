@@ -2,7 +2,16 @@ import type { Aluno, Usuario } from "@/lib/tipos";
 
 export type DadosAluno = Pick<
   Aluno,
-  "telefone" | "idade" | "profissao" | "alturaM" | "pesoKg" | "objetivo"
+  | "telefone"
+  | "idade"
+  | "profissao"
+  | "alturaM"
+  | "pesoKg"
+  | "objetivo"
+  | "problemasSaude"
+  | "tempoTreino"
+  | "lesao"
+  | "movimentosLimitados"
 >;
 
 function textoVazio(valor: string | null | undefined) {
@@ -17,6 +26,10 @@ export function camposPendentesDoAluno(dados: DadosAluno) {
     alturaM: dados.alturaM == null,
     pesoKg: dados.pesoKg == null,
     objetivo: textoVazio(dados.objetivo),
+    problemasSaude: textoVazio(dados.problemasSaude),
+    tempoTreino: textoVazio(dados.tempoTreino),
+    lesao: textoVazio(dados.lesao),
+    movimentosLimitados: textoVazio(dados.movimentosLimitados),
   };
 }
 

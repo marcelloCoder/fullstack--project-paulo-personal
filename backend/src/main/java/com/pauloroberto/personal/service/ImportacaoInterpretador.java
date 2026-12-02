@@ -108,6 +108,10 @@ public class ImportacaoInterpretador {
                 Medidas.normalizarAltura(altura(no)),
                 Medidas.normalizarPeso(numero(no, "pesoKg")),
                 Textos.limpar(texto(no, "objetivo")),
+                Textos.limpar(texto(no, "problemasSaude")),
+                Textos.limpar(texto(no, "tempoTreino")),
+                Textos.limpar(texto(no, "lesao")),
+                Textos.limpar(texto(no, "movimentosLimitados")),
                 Textos.limpar(texto(no, "observacao")),
                 List.copyOf(fichas)
         );
@@ -322,6 +326,10 @@ public class ImportacaoInterpretador {
                 && item.alturaM() == null
                 && item.pesoKg() == null
                 && item.objetivo() == null
+                && item.problemasSaude() == null
+                && item.tempoTreino() == null
+                && item.lesao() == null
+                && item.movimentosLimitados() == null
                 && item.observacao() == null
                 && item.fichas().isEmpty();
     }
