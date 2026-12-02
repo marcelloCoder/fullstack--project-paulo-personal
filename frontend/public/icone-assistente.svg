@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Assistente de IA">
+  <circle cx="60" cy="60" r="58" fill="#c8102e"/>
+  <!-- antena em forma de halter -->
+  <g fill="#f3f0eb">
+    <rect x="58" y="29" width="4" height="12"/>
+    <rect x="50" y="26.5" width="20" height="4" rx="2"/>
+    <rect x="45" y="21" width="6" height="15" rx="2"/>
+    <rect x="69" y="21" width="6" height="15" rx="2"/>
+  </g>
+  <!-- cabeça com balão de fala -->
+  <g fill="#f3f0eb">
+    <rect x="21" y="54" width="9" height="20" rx="4.5"/>
+    <rect x="90" y="54" width="9" height="20" rx="4.5"/>
+    <rect x="28" y="40" width="64" height="48" rx="20"/>
+    <path d="M42 82 L36 99 L57 86 Z"/>
+  </g>
+  <rect x="37" y="50" width="46" height="28" rx="13" fill="#1c1c1c"/>
+  <g fill="#f3f0eb">
+    <rect x="49" y="58" width="6" height="12" rx="3"/>
+    <rect x="65" y="58" width="6" height="12" rx="3"/>
+  </g>
+</svg>

@@ -3,7 +3,16 @@
 import { ApiError, api } from "@/lib/api";
 import { botaoAcao, botaoSecundario, campo } from "@/lib/estilos";
 import type { AlunoRascunho, AssistenteChatResponse, FichaRascunho } from "@/lib/tipos";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from "react";
+
+const POSICAO_ORIGEM = { direita: 20, baixo: 20 };
+
+const FRASES_CONVITE = [
+  "Sou seu assistente de IA! Como posso te ajudar?",
+  "Quer montar uma ficha de treino nova? Posso fazer um rascunho.",
+  "Pode falar comigo por voz ou por texto.",
+  "Precisa cadastrar um aluno? Me conte os dados que eu organizo.",
+];
 
 type Mensagem = {
   id: string;
@@ -31,6 +40,79 @@ export function AssistenteAdmin({
   onAplicarFicha?: (rascunho: FichaRascunho) => void;
 }) {
   const [aberto, setAberto] = useState(false);
+  const [convite, setConvite] = useState(false);
+  const [indiceFrase, setIndiceFrase] = useState(0);
+  const [posicao, setPosicao] = useState(POSICAO_ORIGEM);
+  const arraste = useRef<{ x: number; y: number; direita: number; baixo: number; moveu: boolean } | null>(null);
+  const arrastou = useRef(false);
+
+  useEffect(() => {
+    // Ao voltar pelo histórico, a página pode ser restaurada do cache com o ícone fora do lugar.
+    const voltarParaOrigem = (evento: PageTransitionEvent) => {
+      if (evento.persisted) setPosicao(POSICAO_ORIGEM);
+    };
+    window.addEventListener("pageshow", voltarParaOrigem);
+    // Com cacheComponents, o Next guarda a página anterior escondida (com o estado) e
+    // apenas a mostra de novo ao voltar; os efeitos rodam outra vez nesse momento.
+    const quadro = requestAnimationFrame(() => setPosicao(POSICAO_ORIGEM));
+    return () => {
+      cancelAnimationFrame(quadro);
+      window.removeEventListener("pageshow", voltarParaOrigem);
+    };
+  }, []);
+
+  function limitarPosicao(p: { direita: number; baixo: number }) {
+    const tamanho = 56;
+    const margem = 8;
+    return {
+      direita: Math.min(Math.max(p.direita, margem), window.innerWidth - tamanho - margem),
+      baixo: Math.min(Math.max(p.baixo, margem), window.innerHeight - tamanho - margem),
+    };
+  }
+
+  function iniciarArraste(evento: ReactPointerEvent<HTMLButtonElement>) {
+    // Com o chat aberto o ícone fica fixo na origem, para não sumir atrás do painel.
+    if (aberto) return;
+    evento.currentTarget.setPointerCapture(evento.pointerId);
+    arraste.current = { x: evento.clientX, y: evento.clientY, ...posicao, moveu: false };
+  }
+
+  function moverArraste(evento: ReactPointerEvent<HTMLButtonElement>) {
+    const inicio = arraste.current;
+    if (!inicio) return;
+    const dx = evento.clientX - inicio.x;
+    const dy = evento.clientY - inicio.y;
+    if (!inicio.moveu && Math.hypot(dx, dy) < 5) return;
+    inicio.moveu = true;
+    setPosicao(limitarPosicao({ direita: inicio.direita - dx, baixo: inicio.baixo - dy }));
+  }
+
+  function terminarArraste() {
+    const inicio = arraste.current;
+    arraste.current = null;
+    arrastou.current = Boolean(inicio?.moveu);
+  }
+
+  useEffect(() => {
+    let dispensado = false;
+    try {
+      dispensado = sessionStorage.getItem("assistente-convite") === "fechado";
+    } catch {}
+    if (dispensado) return;
+    const mostrar = setTimeout(() => setConvite(true), 1500);
+    const trocar = setInterval(() => setIndiceFrase((i) => (i + 1) % FRASES_CONVITE.length), 5000);
+    return () => {
+      clearTimeout(mostrar);
+      clearInterval(trocar);
+    };
+  }, []);
+
+  function dispensarConvite() {
+    setConvite(false);
+    try {
+      sessionStorage.setItem("assistente-convite", "fechado");
+    } catch {}
+  }
   const [texto, setTexto] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [gravando, setGravando] = useState(false);
@@ -242,16 +324,66 @@ export function AssistenteAdmin({
 
   return (
     <>
+      {convite && !aberto && (
+        <div
+          role="status"
+          style={
+            typeof window !== "undefined" && posicao.direita > window.innerWidth / 2
+              ? { left: Math.max(window.innerWidth - posicao.direita - 56, 8), bottom: posicao.baixo + 72 }
+              : { right: posicao.direita, bottom: posicao.baixo + 72 }
+          }
+          className="fixed z-40 w-[min(17rem,calc(100vw-2.5rem))] rounded-lg border border-linha bg-cartao px-4 py-3 pr-9 text-sm text-tinta shadow-xl"
+        >
+          <button
+            type="button"
+            className="w-full text-left"
+            onClick={() => {
+              dispensarConvite();
+              setAberto(true);
+            }}
+          >
+            <span key={indiceFrase} className="block animate-[fade-in_0.4s_ease-out]">
+              {FRASES_CONVITE[indiceFrase]}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={dispensarConvite}
+            aria-label="Fechar aviso do assistente"
+            className="absolute right-2 top-2 h-6 w-6 rounded-full text-muted hover:bg-fundo hover:text-tinta"
+          >
+            ×
+          </button>
+          <span
+            aria-hidden="true"
+            className={`absolute -bottom-2 h-4 w-4 ${posicao.direita > (typeof window !== "undefined" ? window.innerWidth / 2 : 0) ? "left-5" : "right-5"} rotate-45 border-b border-r border-linha bg-cartao`}
+          />
+        </div>
+      )}
       <button
         type="button"
-        className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-md bg-tinta px-4 py-3 font-display text-sm uppercase tracking-[0.14em] text-cartao shadow-lg transition hover:bg-acao"
+        style={{ right: posicao.direita, bottom: posicao.baixo }}
+        className={`fixed z-50 h-14 w-14 ${aberto ? "cursor-pointer" : "cursor-grab active:cursor-grabbing"} touch-none select-none rounded-full shadow-lg transition-[transform,box-shadow] hover:scale-105 hover:shadow-xl`}
+        onPointerDown={iniciarArraste}
+        onPointerMove={moverArraste}
+        onPointerUp={terminarArraste}
+        onPointerCancel={terminarArraste}
+        aria-label={aberto ? "Fechar assistente de IA" : "Abrir assistente de IA"}
+        title={aberto ? "Fechar IA" : "Assistente IA"}
         onClick={() => {
+          if (arrastou.current) {
+            arrastou.current = false;
+            return;
+          }
           if (aberto) encerrarGravacao(true);
+          else setPosicao(POSICAO_ORIGEM);
+          dispensarConvite();
           setAberto((valor) => !valor);
         }}
         aria-expanded={aberto}
       >
-        {aberto ? "Fechar IA" : "Assistente IA"}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/icone-assistente.svg" alt="" draggable={false} className="pointer-events-none h-full w-full" />
       </button>
 
       {aberto && (
@@ -260,7 +392,11 @@ export function AssistenteAdmin({
           aria-label="Assistente de inteligência artificial"
         >
           <header className="border-b border-linha bg-fundo px-4 py-3">
-            <h2 className="font-display text-lg uppercase tracking-wide">Assistente</h2>
+            <h2 className="flex items-center gap-2 font-display text-lg uppercase tracking-wide">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/icone-assistente.svg" alt="" className="h-7 w-7" />
+              Assistente
+            </h2>
             <p className="mt-1 text-xs text-muted">
               Sugestões para revisão. Nada é gravado até você aplicar e salvar.
             </p>
