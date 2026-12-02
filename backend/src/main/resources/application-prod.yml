@@ -7,6 +7,12 @@ spring:
     url: ${DATABASE_URL}
     username: ${DATABASE_USERNAME}
     password: ${DATABASE_PASSWORD}
+    # Pool pequeno e sem conexões ociosas: cabe no plano free e deixa o Neon hibernar.
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 0
+      idle-timeout: 60000
+      max-lifetime: 300000
 
 app:
   seguranca:
@@ -15,7 +21,7 @@ app:
     cookie-nome: sessao
     cookie-secure: true
   admin:
-    nome: Paulo Roberto
+    nome: Paulo Roberto Sousa
     email: ${ADMIN_EMAIL}
     senha: ${ADMIN_PASSWORD}
   cors:
@@ -25,3 +31,8 @@ app:
     api-key: ${GEMINI_API_KEY:}
     model: ${GEMINI_MODEL:gemini-3.5-flash-lite}
     rate-limit-por-minuto: 20
+
+server:
+  # O Render injeta a porta em PORT.
+  port: ${PORT:8080}
+  forward-headers-strategy: framework

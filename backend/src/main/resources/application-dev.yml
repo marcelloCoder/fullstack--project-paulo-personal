@@ -15,7 +15,7 @@ app:
     cookie-nome: sessao
     cookie-secure: false
   admin:
-    nome: Paulo Roberto
+    nome: Paulo Roberto Sousa
     email: ${ADMIN_EMAIL}
     senha: ${ADMIN_PASSWORD}
   cors:
